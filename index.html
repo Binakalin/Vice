@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vice 3D: Heli Strike</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; touch-action: none; }
+    body, html { width: 100%; height: 100%; overflow: hidden; background: #0d0718; font-family: system-ui, -apple-system, sans-serif; color: #fff; }
+    #game-canvas { display: block; width: 100%; height: 100%; }
+
+    /* HUD */
+    #hud { position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 12px; z-index: 10; }
+    .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .panel { background: rgba(13, 7, 24, 0.72); border: 1px solid rgba(0, 255, 255, 0.35); border-radius: 10px; padding: 8px 12px; backdrop-filter: blur(4px); }
+    .stats { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; }
+    .hp-bar { width: 130px; height: 8px; background: #2a183b; border-radius: 4px; overflow: hidden; }
+    .hp-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #ff2a85, #00f0ff); transition: width 0.1s; }
+    .controls-top { display: flex; gap: 6px; pointer-events: auto; }
+    .btn-small { background: rgba(255, 42, 133, 0.25); border: 1px solid #ff2a85; color: #fff; padding: 6px 10px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .btn-small:active { background: #ff2a85; }
+
+    /* Прицел */
+    #crosshair { position: fixed; left: 50%; top: 50%; width: 20px; height: 20px; transform: translate(-50%, -50%); pointer-events: none; z-index: 5; }
+    #crosshair::before, #crosshair::after { content: ''; position: absolute; background: #00f0ff; box-shadow: 0 0 6px #00f0ff; }
+    #crosshair::before { left: 9px; top: 0; width: 2px; height: 20px; }
+    #crosshair::after { top: 9px; left: 0; width: 20px; height: 2px; }
+
+    /* Мобильное управление */
+    .bottom-bar { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 6px; }
+    #joystick-zone { width: 120px; height: 120px; border-radius: 50%; background: rgba(255, 255, 255, 0.08); border: 2px solid rgba(0, 240, 255, 0.35); position: relative; pointer-events: auto; }
+    #joystick-knob { width: 48px; height: 48px; border-radius: 50%; background: rgba(0, 240, 255, 0.65); position: absolute; left: 34px; top: 34px; box-shadow: 0 0 12px #00f0ff; }
+    .action-btns { display: flex; flex-direction: column; gap: 10px; align-items: flex-end; pointer-events: auto; }
+    .weapon-row { display: flex; gap: 6px; }
+    .w-btn { background: rgba(13, 7, 24, 0.8); border: 1px solid #00f0ff; color: #00f0ff; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; }
+    .w-btn.active { background: #00f0ff; color: #0d0718; }
+    #btn-fire { width: 82px; height: 82px; border-radius: 50%; background: rgba(255, 42, 133, 0.45); border: 3px solid #ff2a85; color: #fff; font-weight: 900; font-size: 14px; box-shadow: 0 0 18px rgba(255, 42, 133, 0.6); }
+    #btn-fire:active { background: #ff2a85; transform: scale(0.95); }
+
+    /* Экран старта / поражения */
+    #overlay { position: fixed; inset: 0; background: rgba(10, 5, 20, 0.86); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 20; text-align: center; padding: 20px; }
+    #overlay h1 { font-size: 32px; color: #00f0ff; text-shadow: 0 0 15px #ff2a85; margin-bottom: 10px; letter-spacing: 2px; }
+    #overlay p { font-size: 14px; color: #d8c8ff; margin-bottom: 20px; max-width: 340px; }
+    #btn-start { background: linear-gradient(90deg, #ff2a85, #00f0ff); border: none; color: #fff; font-size: 18px; font-weight: 900; padding: 14px 36px; border-radius: 12px; cursor: pointer; box-shadow: 0 0 20px rgba(0, 240, 255, 0.5); }
+  </style>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+  <div id="crosshair"></div>
+
+  <div id="hud">
+    <div class="top-bar">
+      <div class="panel stats">
+        <div>HP: <span id="hp-text">100</span></div>
+        <div class="hp-bar"><div class="hp-fill" id="hp-fill"></div></div>
+        <div>💰 $<span id="score-text">0</span> | 🚁 <span id="heli-count">0</span></div>
+      </div>
+      <div class="controls-top">
+        <button class="btn-small" id="btn-spawn-heli">🚁 +Вертолёт</button>
+        <button class="btn-small" id="btn-restart">↻</button>
+      </div>
+    </div>
+
+    <div class="bottom-bar">
+      <div id="joystick-zone"><div id="joystick-knob"></div></div>
+      <div class="action-btns">
+        <div class="weapon-row">
+          <button class="w-btn active" data-w="0">АК-47</button>
+          <button class="w-btn" data-w="1">Дробовик</button>
+        </div>
+        <button id="btn-fire">ОГОНЬ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="overlay">
+    <h1>VICE 3D: 2026</h1>
+    <p>На ПК: WASD — ход, мышь/стрелки — обзор, клик — огонь. На телефоне: левый джойстик, свайп по экрану — поворот, кнопка ОГОНЬ.</p>
+    <button id="btn-start">ИГРАТЬ</button>
+  </div>
+
+  <script>
+    // Telegram Web App init
+    if (window.Telegram && window.Telegram.WebApp) {
+      Telegram.WebApp.ready();
+      Telegram.WebApp.expand();
+    }
+
+    // Генерация процедурных текстур
+    function createAsphaltTexture() {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#1d1d24'; ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 6000; i++) {
+        const v = 25 + Math.random() * 25;
+        ctx.fillStyle = `rgb(${v},${v},${v+5})`;
+        ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+      }
+      ctx.fillStyle = '#e6c229';
+      for (let y = 0; y < 512; y += 64) ctx.fillRect(252, y, 8, 36);
+      ctx.fillStyle = 'rgba(0, 240, 255, 0.25)';
+      ctx.fillRect(10, 0, 6, 512); ctx.fillRect(496, 0, 6, 512);
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      return t;
+    }
+
+    function createBuildingTexture(neonColor) {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#120a24'; ctx.fillRect(0, 0, 256, 512);
+      for (let y = 20; y < 490; y += 36) {
+        for (let x = 18; x < 238; x += 38) {
+          const lit = Math.random() > 0.32;
+          ctx.fillStyle = lit ? (Math.random() > 0.7 ? neonColor : '#ffe9a8') : '#1f1538';
+          ctx.fillRect(x, y, 22, 20);
+        }
+      }
+      ctx.strokeStyle = neonColor; ctx.lineWidth = 6;
+      ctx.strokeRect(3, 3, 250, 506);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createSidewalkTexture() {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#332944'; ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = '#4c3e66'; ctx.lineWidth = 3;
+      for (let i = 0; i <= 256; i += 64) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke();
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(20, 20);
+      return t;
+    }
+
+    // Сцена и рендерер
+    const canvas = document.getElementById('game-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#130722');
+    scene.fog = new THREE.FogExp2('#130722', 0.0085);
+
+    const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.2, 300);
+
+    // Освещение
+    scene.add(new THREE.AmbientLight(0x8866cc, 0.9));
+    const sun = new THREE.DirectionalLight(0xff44aa, 1.1);
+    sun.position.set(40, 80, 30);
+    scene.add(sun);
+
+    // Земля (тротуар) и дороги
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(300, 300),
+      new THREE.MeshStandardMaterial({ map: createSidewalkTexture(), roughness: 0.9 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    scene.add(ground);
+
+    const roadTex = createAsphaltTexture();
+    roadTex.repeat.set(1, 16);
+    const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.7 });
+    const road1 = new THREE.Mesh(new THREE.PlaneGeometry(18, 280), roadMat);
+    road1.rotation.x = -Math.PI / 2; road1.position.y = 0.05;
+    scene.add(road1);
+
+    const road2 = new THREE.Mesh(new THREE.PlaneGeometry(18, 280), roadMat);
+    road2.rotation.x = -Math.PI / 2; road2.rotation.z = Math.PI / 2; road2.position.y = 0.06;
+    scene.add(road2);
+
+    // Здания с неоновыми текстурами
+    const buildingColliders = [];
+    const neonPalette = ['#00f0ff', '#ff2a85', '#9d4edd', '#ffbe0b'];
+    function addBuilding(x, z, w, h, d) {
+      const color = neonPalette[Math.floor(Math.random() * neonPalette.length)];
+      const mat = new THREE.MeshStandardMaterial({ map: createBuildingTexture(color), roughness: 0.4, metalness: 0.3 });
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      mesh.position.set(x, h / 2, z);
+      scene.add(mesh);
+      buildingColliders.push({ x, z, hw: w / 2 + 1.2, hd: d / 2 + 1.2 });
+    }
+
+    const blocks = [-45, -22, 22, 45];
+    for (const bx of blocks) {
+      for (const bz of blocks) {
+        if (Math.random() > 0.15) {
+          addBuilding(bx, bz, 12 + Math.random() * 5, 16 + Math.random() * 34, 12 + Math.random() * 5);
+        }
+      }
+    }
+
+    // Оружие от первого лица
+    const gunGroup = new THREE.Group();
+    const gunBody = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.7), new THREE.MeshStandardMaterial({ color: 0x222228, metalness: 0.8, roughness: 0.25 }));
+    const gunBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.45, 8), new THREE.MeshStandardMaterial({ color: 0x00f0ff, emissive: 0x004455 }));
+    gunBarrel.rotation.x = Math.PI / 2; gunBarrel.position.set(0, 0.03, -0.5);
+    gunGroup.add(gunBody, gunBarrel);
+    gunGroup.position.set(0.32, -0.26, -0.55);
+    camera.add(gunGroup);
+    scene.add(camera);
+
+    // Игрок
+    const player = { x: 0, y: 2.0, z: 18, yaw: 0, pitch: 0, hp: 100, score: 0, weapon: 0, fireCd: 0 };
+
+    // Враги: вертолёты-истребители и пешеходы
+    const helicopters = [];
+    const bullets = [];
+    const explosions = [];
+
+    function spawnHelicopter() {
+      const group = new THREE.Group();
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x2b303a, metalness: 0.7, roughness: 0.3 });
+      const glassMat = new THREE.MeshStandardMaterial({ color: 0x00f0ff, emissive: 0x005577, metalness: 0.9, roughness: 0.1 });
+      const accentMat = new THREE.MeshStandardMaterial({ color: 0xff2a85, emissive: 0x550022 });
+
+      const fuselage = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.8, 5.2), bodyMat);
+      const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.1, 2.0), glassMat);
+      canopy.position.set(0, 0.2, 1.8);
+      const tail = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.7, 4.5), bodyMat);
+      tail.position.set(0, 0.4, -4.4);
+      const wing = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.25, 1.4), accentMat);
+      wing.position.set(0, -0.1, 0.2);
+
+      // Главный винт
+      const rotor = new THREE.Group();
+      const blade1 = new THREE.Mesh(new THREE.BoxGeometry(11, 0.12, 0.45), new THREE.MeshBasicMaterial({ color: 0x111111 }));
+      const blade2 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.12, 11), new THREE.MeshBasicMaterial({ color: 0x111111 }));
+      rotor.add(blade1, blade2);
+      rotor.position.set(0, 1.25, 0);
+
+      // Прожектор
+      const light = new THREE.Mesh(new THREE.ConeGeometry(3.2, 16, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.14, side: THREE.DoubleSide }));
+      light.position.set(0, -8.5, 2);
+
+      group.add(fuselage, canopy, tail, wing, rotor, light);
+
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 32 + Math.random() * 20;
+      group.position.set(player.x + Math.cos(angle) * dist, 16 + Math.random() * 10, player.z + Math.sin(angle) * dist);
+      scene.add(group);
+
+      helicopters.push({ group, rotor, hp: 120, angle, radius: 28 + Math.random() * 15, fireTimer: 1.5 + Math.random() * 1.5 });
+      document.getElementById('heli-count').textContent = helicopters.length;
+    }
+
+    function createExplosion(pos, color = 0xff6600, count = 16) {
+      for (let i = 0; i < count; i++) {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), new THREE.MeshBasicMaterial({ color }));
+        m.position.copy(pos);
+        scene.add(m);
+        explosions.push({
+          mesh: m,
+          vel: new THREE.Vector3((Math.random() - 0.5) * 18, Math.random() * 14, (Math.random() - 0.5) * 18),
+          life: 0.6 + Math.random() * 0.4
+        });
+      }
+    }
+
+    function fireWeapon() {
+      if (player.fireCd > 0) return;
+      const isShotgun = player.weapon === 1;
+      player.fireCd = isShotgun ? 0.55 : 0.13;
+      gunGroup.position.z = -0.35; // отдача
+
+      const pellets = isShotgun ? 5 : 1;
+      for (let i = 0; i < pellets; i++) {
+        const dir = new THREE.Vector3(0, 0, -1).applyEuler(camera.rotation);
+        if (isShotgun) {
+          dir.x += (Math.random() - 0.5) * 0.12;
+          dir.y += (Math.random() - 0.5) * 0.12;
+          dir.normalize();
+        }
+        const b = new THREE.Mesh(new THREE.SphereGeometry(0.14, 6, 6), new THREE.MeshBasicMaterial({ color: 0x00f0ff }));
+        b.position.copy(camera.position).addScaledVector(dir, 1.2);
+        scene.add(b);
+        bullets.push({ mesh: b, vel: dir.multiplyScalar(110), life: 1.8, fromEnemy: false, dmg: isShotgun ? 28 : 22 });
+      }
+    }
+
+    // Управление
+    const keys = {};
+    let isFiring = false, joyVec = { x: 0, y: 0 }, gameStarted = false;
+
+    window.addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'Space') isFiring = true; });
+    window.addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'Space') isFiring = false; });
+
+    // Поворот мышью (ПК)
+    window.addEventListener('mousedown', e => {
+      if (!gameStarted || e.target.closest('button') || e.target.closest('#joystick-zone')) return;
+      if (document.pointerLockElement !== canvas) canvas.requestPointerLock?.();
+      isFiring = true;
+    });
+    window.addEventListener('mouseup', () => isFiring = false);
+    window.addEventListener('mousemove', e => {
+      if (document.pointerLockElement === canvas) {
+        player.yaw -= e.movementX * 0.0028;
+        player.pitch = Math.max(-1.1, Math.min(1.1, player.pitch - e.movementY * 0.0028));
+      }
+    });
+
+    // Свайп для поворота камеры (Android)
+    let lookTouchId = null, lastTouchX = 0, lastTouchY = 0;
+    canvas.addEventListener('touchstart', e => {
+      for (const t of e.changedTouches) {
+        if (t.clientX > window.innerWidth * 0.35 && lookTouchId === null) {
+          lookTouchId = t.identifier; lastTouchX = t.clientX; lastTouchY = t.clientY;
+        }
+      }
+    });
+    canvas.addEventListener('touchmove', e => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === lookTouchId) {
+          player.yaw -= (t.clientX - lastTouchX) * 0.0055;
+          player.pitch = Math.max(-1.1, Math.min(1.1, player.pitch - (t.clientY - lastTouchY) * 0.0055));
+          lastTouchX = t.clientX; lastTouchY = t.clientY;
+        }
+      }
+    });
+    canvas.addEventListener('touchend', e => {
+      for (const t of e.changedTouches) if (t.identifier === lookTouchId) lookTouchId = null;
+    });
+
+    // Виртуальный джойстик
+    const joyZone = document.getElementById('joystick-zone');
+    const joyKnob = document.getElementById('joystick-knob');
+    let joyId = null;
+    function updateJoy(tx, ty) {
+      const rect = joyZone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+      let dx = tx - cx, dy = ty - cy;
+      const dist = Math.hypot(dx, dy), max = 38;
+      if (dist > max) { dx = dx / dist * max; dy = dy / dist * max; }
+      joyKnob.style.left = (36 + dx) + 'px'; joyKnob.style.top = (36 + dy) + 'px';
+      joyVec.x = dx / max; joyVec.y = dy / max;
+    }
+    joyZone.addEventListener('touchstart', e => { joyId = e.changedTouches[0].identifier; updateJoy(e.changedTouches[0].clientX, e.changedTouches[0].clientY); });
+    joyZone.addEventListener('touchmove', e => { for (const t of e.changedTouches) if (t.identifier === joyId) updateJoy(t.clientX, t.clientY); });
+    joyZone.addEventListener('touchend', () => { joyId = null; joyVec.x = 0; joyVec.y = 0; joyKnob.style.left = '34px'; joyKnob.style.top = '34px'; });
+
+    // Кнопки интерфейса
+    const fireBtn = document.getElementById('btn-fire');
+    fireBtn.addEventListener('touchstart', e => { e.preventDefault(); isFiring = true; });
+    fireBtn.addEventListener('touchend', () => isFiring = false);
+    fireBtn.addEventListener('mousedown', () => isFiring = true);
+    fireBtn.addEventListener('mouseup', () => isFiring = false);
+
+    document.querySelectorAll('.w-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.w-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        player.weapon = Number(btn.dataset.w);
+      });
+    });
+
+    document.getElementById('btn-spawn-heli').addEventListener('click', spawnHelicopter);
+    document.getElementById('btn-restart').addEventListener('click', () => location.reload());
+    document.getElementById('btn-start').addEventListener('click', () => {
+      document.getElementById('overlay').style.display = 'none';
+      gameStarted = true;
+      if (helicopters.length === 0) { spawnHelicopter(); spawnHelicopter(); }
+    });
+
+    // Основной цикл
+    let lastTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (!gameStarted) { renderer.render(scene, camera); return; }
+
+      // Движение игрока
+      let moveF = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0) - joyVec.y;
+      let moveR = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0) + joyVec.x;
+
+      const speed = 14 * dt;
+      const forwardX = -Math.sin(player.yaw), forwardZ = -Math.cos(player.yaw);
+      const rightX = Math.cos(player.yaw), rightZ = -Math.sin(player.yaw);
+
+      const nx = player.x + (forwardX * moveF + rightX * moveR) * speed;
+      const nz = player.z + (forwardZ * moveF + rightZ * moveR) * speed;
+
+      let blocked = false;
+      for (const b of buildingColliders) {
+        if (Math.abs(nx - b.x) < b.hw && Math.abs(nz - b.z) < b.hd) { blocked = true; break; }
+      }
+      if (!blocked && Math.abs(nx) < 120 && Math.abs(nz) < 120) { player.x = nx; player.z = nz; }
+
+      camera.position.set(player.x, player.y, player.z);
+      camera.rotation.order = 'YXZ';
+      camera.rotation.y = player.yaw;
+      camera.rotation.x = player.pitch;
+
+      // Отдача и стрельба
+      player.fireCd -= dt;
+      gunGroup.position.z += (-0.55 - gunGroup.position.z) * 10 * dt;
+      if (isFiring) fireWeapon();
+
+      // Вертолёты-истребители
+      for (let i = helicopters.length - 1; i >= 0; i--) {
+        const h = helicopters[i];
+        h.angle += dt * 0.45;
+        h.rotor.rotation.y += dt * 28;
+        const tx = player.x + Math.cos(h.angle) * h.radius;
+        const tz = player.z + Math.sin(h.angle) * h.radius;
+        h.group.position.x += (tx - h.group.position.x) * dt * 1.5;
+        h.group.position.z += (tz - h.group.position.z) * dt * 1.5;
+        h.group.lookAt(player.x, player.y, player.z);
+
+        h.fireTimer -= dt;
+        if (h.fireTimer <= 0) {
+          h.fireTimer = 1.6 + Math.random() * 1.2;
+          const dir = new THREE.Vector3(player.x - h.group.position.x, player.y - h.group.position.y, player.z - h.group.position.z).normalize();
+          const b = new THREE.Mesh(new THREE.SphereGeometry(0.25, 6, 6), new THREE.MeshBasicMaterial({ color: 0xff2a85 }));
+          b.position.copy(h.group.position);
+          scene.add(b);
+          bullets.push({ mesh: b, vel: dir.multiplyScalar(45), life: 2.5, fromEnemy: true, dmg: 8 });
+        }
+      }
+
+      // Пули
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        const b = bullets[i];
+        b.mesh.position.addScaledVector(b.vel, dt);
+        b.life -= dt;
+        let hit = false;
+
+        if (!b.fromEnemy) {
+          for (let j = helicopters.length - 1; j >= 0; j--) {
+            const h = helicopters[j];
+            if (b.mesh.position.distanceTo(h.group.position) < 4.5) {
+              h.hp -= b.dmg; hit = true;
+              createExplosion(b.mesh.position, 0x00f0ff, 5);
+              if (h.hp <= 0) {
+                createExplosion(h.group.position, 0xff5500, 24);
+                scene.remove(h.group);
+                helicopters.splice(j, 1);
+                player.score += 500;
+                document.getElementById('score-text').textContent = player.score;
+                document.getElementById('heli-count').textContent = helicopters.length;
+              }
+              break;
+            }
+          }
+        } else {
+          if (b.mesh.position.distanceTo(camera.position) < 1.6) {
+            player.hp = Math.max(0, player.hp - b.dmg);
+            hit = true;
+            document.getElementById('hp-text').textContent = player.hp;
+            document.getElementById('hp-fill').style.width = player.hp + '%';
+            if (player.hp <= 0) {
+              gameStarted = false;
+              document.exitPointerLock?.();
+              document.getElementById('overlay').style.display = 'flex';
+              document.querySelector('#overlay h1').textContent = 'WASTED';
+              document.querySelector('#overlay p').textContent = 'Счёт: $' + player.score;
+              document.getElementById('btn-start').textContent = 'ЗАНОВО';
+              player.hp = 100;
+              document.getElementById('hp-text').textContent = 100;
+              document.getElementById('hp-fill').style.width = '100%';
+            }
+          }
+        }
+
+        if (hit || b.life <= 0) {
+          scene.remove(b.mesh);
+          bullets.splice(i, 1);
+        }
+      }
+
+      // Взрывы
+      for (let i = explosions.length - 1; i >= 0; i--) {
+        const e = explosions[i];
+        e.mesh.position.addScaledVector(e.vel, dt);
+        e.vel.y -= 18 * dt;
+        e.life -= dt;
+        if (e.life <= 0) { scene.remove(e.mesh); explosions.splice(i, 1); }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
