@@ -63,7 +63,12 @@
     .map-header { width: min(94vw, 560px); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     #fullmap { width: min(92vw, 520px); height: min(70vh, 520px); border-radius: 14px; border: 2px solid #00f0ff; background: #091221; touch-action: none; cursor: crosshair; }
 
-    .modal { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92vw, 450px); background: rgba(11, 16, 32, 0.98); border: 1.5px solid #ffbe0b; border-radius: 14px; padding: 15px; display: none; z-index: 26; }
+    .modal {
+      position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      width: min(92vw, 450px); max-height: 82vh; overflow-y: auto;
+      background: rgba(11, 16, 32, 0.98); border: 1.5px solid #ffbe0b;
+      border-radius: 14px; padding: 15px; display: none; z-index: 35; pointer-events: auto;
+    }
     .modal h3 { color: #ffbe0b; font-size: 16px; margin-bottom: 8px; }
     .modal p { font-size: 12.5px; color: #e8efff; line-height: 1.4; margin-bottom: 10px; }
     .modal-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 12.5px; flex-wrap: wrap; }
@@ -77,7 +82,7 @@
     .m-btn.ghost { background: #1f2842; color: #fff; }
     input[type="text"] { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #00f0ff; background: #070b14; color: #fff; font-size: 12px; }
 
-    #overlay { position: fixed; inset: 0; background: rgba(7, 10, 20, 0.94); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 30; text-align: center; padding: 20px; }
+    #overlay { position: fixed; inset: 0; background: rgba(7, 10, 20, 0.94); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 40; text-align: center; padding: 20px; }
     #overlay h1 { font-size: 30px; color: #00f0ff; text-shadow: 0 0 16px #ff2a85; margin-bottom: 10px; }
     #overlay p { font-size: 13px; color: #d8e8ff; max-width: 390px; line-height: 1.45; margin-bottom: 18px; }
     #btn-start { background: linear-gradient(90deg, #ffbe0b, #ff2a85, #00f0ff); border: none; color: #090c16; font-size: 18px; font-weight: 900; padding: 13px 36px; border-radius: 12px; cursor: pointer; }
@@ -214,7 +219,7 @@
 
   <div id="overlay">
     <h1>🐕 БАКУ VICE 3D</h1>
-    <p>Здания вынесены с дорог, текстуры мусорных баков обновлены, казино переработано, мультиплеер починен.</p>
+    <p>Здания вынесены с дорог, текстуры мусорных баков обновлены, казино переработано, выход из магазина исправлен.</p>
     <button id="btn-start">ИГРАТЬ</button>
   </div>
 
@@ -236,12 +241,39 @@
 
     const settings = { sens: 1.0, gfx: 'med' };
     let modalOpen = false, mapOpen = false, userPin = null, casinoPot = 0;
+    let interactCooldown = 0;
 
     function closeQuickMenu() { document.getElementById('quick-menu').style.display = 'none'; }
     function toggleQuickMenu() { const m = document.getElementById('quick-menu'); m.style.display = m.style.display === 'flex' ? 'none' : 'flex'; }
     function refreshLock() { modalOpen = ['modal-mp','modal-casino','modal-shop','modal-settings'].some(id => document.getElementById(id).style.display === 'block') || mapOpen; }
-    function setModal(id, show) { closeQuickMenu(); document.getElementById(id).style.display = show ? 'block' : 'none'; refreshLock(); }
-    function setMapOpen(show) { closeQuickMenu(); mapOpen = show; document.getElementById('map-screen').style.display = show ? 'flex' : 'none'; refreshLock(); if (show) renderMap(fctx, full.width, true); }
+    function closeAllModals() {
+      ['modal-mp','modal-casino','modal-shop','modal-settings'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+      document.getElementById('map-screen').style.display = 'none';
+      closeQuickMenu();
+      mapOpen = false;
+      modalOpen = false;
+      interactCooldown = 0.6;
+      joyVec = { x: 0, y: 0 };
+      isFiring = false;
+    }
+    function setModal(id, show) {
+      closeQuickMenu();
+      const el = document.getElementById(id);
+      if (el) el.style.display = show ? 'block' : 'none';
+      refreshLock();
+      if (!show) interactCooldown = 0.6;
+    }
+    function setMapOpen(show) {
+      closeQuickMenu();
+      mapOpen = show;
+      document.getElementById('map-screen').style.display = show ? 'flex' : 'none';
+      refreshLock();
+      if (show) renderMap(fctx, full.width, true);
+      else interactCooldown = 0.6;
+    }
     function pushFeed(msg) { document.getElementById('feed-pill').textContent = msg; }
 
     // Радио
@@ -288,10 +320,10 @@
     function createTrashBinTex(baseColor) {
       const c = document.createElement('canvas'); c.width = 256; c.height = 256; const ctx = c.getContext('2d');
       ctx.fillStyle = baseColor; ctx.fillRect(0, 0, 256, 256);
-      ctx.fillStyle = '#11161d'; ctx.fillRect(0, 0, 256, 48); // крышка
+      ctx.fillStyle = '#11161d'; ctx.fillRect(0, 0, 256, 48);
       ctx.fillStyle = 'rgba(0,0,0,0.28)';
-      for (let x = 24; x < 236; x += 38) ctx.fillRect(x, 60, 14, 176); // рёбра жёсткости
-      ctx.fillStyle = '#ffbe0b'; ctx.fillRect(0, 118, 256, 18); // светоотражающая полоса
+      for (let x = 24; x < 236; x += 38) ctx.fillRect(x, 60, 14, 176);
+      ctx.fillStyle = '#ffbe0b'; ctx.fillRect(0, 118, 256, 18);
       ctx.fillStyle = '#fff'; ctx.font = 'bold 20px sans-serif'; ctx.fillText('BAKU BIN', 68, 134);
       return new THREE.CanvasTexture(c);
     }
@@ -314,7 +346,6 @@
     }
     applyGraphics();
 
-    // Земля, море, грязь, горы
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(680, 680), new THREE.MeshStandardMaterial({ color: 0x5c4b3b, roughness: 0.95 }));
     ground.rotation.x = -Math.PI/2; scene.add(ground);
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(680, 260), new THREE.MeshStandardMaterial({ color: 0x0a4d78, roughness: 0.22, metalness: 0.65 }));
@@ -330,7 +361,6 @@
       const ang = (i/18)*Math.PI*2; hill.position.set(Math.cos(ang)*290, h/2 - 4, Math.sin(ang)*290); scene.add(hill);
     }
 
-    // Дороги
     const roadTex = createAsphaltTex(); roadTex.repeat.set(1, 26);
     const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.45, metalness: 0.18 });
     const roadCoords = [-90, -45, 0, 45, 90];
@@ -340,7 +370,6 @@
       scene.add(r1, r2);
     }
 
-    // Координаты казино и магазина — строго внутри кварталов, НЕ на дорогах
     const casinoPos = new THREE.Vector3(-67.5, 0, -67.5);
     const shopPos = new THREE.Vector3(67.5, 0, 67.5);
 
@@ -358,7 +387,6 @@
       }
     }
 
-    // Мусорные баки с текстурами
     const binTexGreen = createTrashBinTex('#1d6f42');
     const binTexSlate = createTrashBinTex('#2b3545');
     for (let i = 0; i < 24; i++) {
@@ -368,7 +396,6 @@
       buildingColliders.push({ x: bin.position.x, z: bin.position.z, hw: 0.9, hd: 0.8 });
     }
 
-    // Казино (-67.5, -67.5) с входом, столами и игроками
     const casinoFloor = new THREE.Mesh(new THREE.BoxGeometry(24, 0.3, 22), new THREE.MeshStandardMaterial({ color: 0x2a0f1d, roughness: 0.3 }));
     casinoFloor.position.set(casinoPos.x, 0.15, casinoPos.z); scene.add(casinoFloor);
     function addWall(x, z, w, h, d) {
@@ -393,7 +420,6 @@
       }
     }
 
-    // Магазин (67.5, 67.5)
     const shopMesh = new THREE.Mesh(new THREE.BoxGeometry(16, 8, 16), new THREE.MeshStandardMaterial({ map: createFacadeTex('#00f0ff') }));
     shopMesh.position.set(shopPos.x, 4, shopPos.z); scene.add(shopMesh);
     buildingColliders.push({ x: shopPos.x, z: shopPos.z, hw: 8.6, hd: 8.6 });
@@ -425,12 +451,11 @@
     }
     function jumpPlayer() { if (player.grounded) { player.vy = 9.5; player.grounded = false; } }
     function handleInteract() {
-      if (modalOpen) return;
+      if (modalOpen || interactCooldown > 0) return;
       if (Math.hypot(player.x-casinoPos.x, player.z-casinoPos.z) < 13) { setModal('modal-casino', true); return; }
       if (Math.hypot(player.x-shopPos.x, player.z-shopPos.z) < 12.5) { setModal('modal-shop', true); return; }
     }
 
-    // Мультиплеер: BroadcastChannel + опциональный WebSocket (?mp= или поле ввода)
     const mpId = 'baku_' + Math.random().toString(36).slice(2, 7);
     let mpNick = 'BakuPlayer_' + mpId.slice(-3);
     const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('baku_vice_mp_room') : null;
@@ -448,35 +473,27 @@
       }
       entry.tx = d.x; entry.ty = (d.y || 2) - 1; entry.tz = d.z; entry.yaw = d.yaw || 0; entry.lastSeen = performance.now();
     }
-
     function handleMpMessage(raw) {
       let d; try { d = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return; }
       if (!d || d.id === mpId) return;
       if (d.type === 'pos') upsertRemotePlayer(d);
-      if (d.type === 'shoot') {
-        upsertRemotePlayer(d);
-        pushFeed(`@${d.nick || d.id}: выстрел`);
-      }
+      if (d.type === 'shoot') { upsertRemotePlayer(d); pushFeed(`@${d.nick || d.id}: выстрел`); }
     }
     if (channel) channel.onmessage = e => handleMpMessage(e.data);
-
     function sendMpMessage(payload) {
       payload.nick = mpNick;
       if (channel) channel.postMessage(payload);
       if (mpSocket && mpSocket.readyState === WebSocket.OPEN) mpSocket.send(JSON.stringify(payload));
     }
-
     function connectWs(url) {
       if (!url) { document.getElementById('mp-status').textContent = 'Комната'; return; }
       try {
-        mpSocket?.close();
-        mpSocket = new WebSocket(url);
+        mpSocket?.close(); mpSocket = new WebSocket(url);
         mpSocket.onopen = () => { document.getElementById('mp-status').textContent = 'WS Онлайн'; pushFeed('@mp: WS подключён'); };
         mpSocket.onclose = () => { document.getElementById('mp-status').textContent = 'Комната'; };
         mpSocket.onmessage = e => handleMpMessage(e.data);
       } catch { pushFeed('@mp: Ошибка WS'); }
     }
-
     const queryMp = new URLSearchParams(location.search).get('mp');
     if (queryMp) { document.getElementById('mp-url').value = queryMp; connectWs(queryMp); }
 
@@ -490,15 +507,13 @@
       sendMpMessage({ type: 'shoot', id: mpId, x: player.x, y: player.y, z: player.z, yaw: player.yaw });
     }
 
-    // Казино
     function playPoker() {
       const bet = 250; if (player.score < bet) return; player.score -= bet; casinoPot += bet;
       const ranks = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'], suits = ['♠','♥','♦','♣'];
       const hand = Array.from({length:5}, () => ranks[Math.floor(Math.random()*ranks.length)] + suits[Math.floor(Math.random()*suits.length)]);
       document.querySelectorAll('#poker-cards .card-box').forEach((box,i) => { box.textContent = hand[i]; box.style.color = (hand[i].includes('♥')||hand[i].includes('♦')) ? '#d90429' : '#090c16'; });
       const vals = hand.map(c => c.slice(0,-1));
-      const hasPair = new Set(vals).size < 5;
-      const win = hasPair ? Math.min(casinoPot, bet*2) : 0;
+      const win = (new Set(vals).size < 5) ? Math.min(casinoPot, bet*2) : 0;
       casinoPot -= win; player.score += win;
       document.getElementById('casino-info').innerHTML = `Банк стола: <span id="casino-pot">$${casinoPot}</span>. ${win ? 'Пара! Выигрыш +$'+win : 'Комбинации нет.'}`;
       updateHud();
@@ -522,7 +537,6 @@
       updateHud();
     }
 
-    // Карта
     const WORLD_SPAN = 460;
     function worldToMap(wx,wz,size){const sc=size/WORLD_SPAN;return{mx:size/2+wx*sc,my:size/2+wz*sc};}
     function mapToWorld(mx,my,size){const sc=WORLD_SPAN/size;return{x:(mx-size/2)*sc,z:(my-size/2)*sc};}
@@ -545,7 +559,13 @@
     });
 
     const keys={}; let isFiring=false, joyVec={x:0,y:0}, started=false;
-    window.addEventListener('keydown', e=>{keys[e.code]=true; if(e.code==='Space'){jumpPlayer();isFiring=true;} if(e.code==='KeyE'||e.code==='KeyF')handleInteract(); if(e.code==='KeyM')setMapOpen(!mapOpen);});
+    window.addEventListener('keydown', e=>{
+      keys[e.code]=true;
+      if(e.code==='Escape'){closeAllModals();return;}
+      if(e.code==='Space'){jumpPlayer();isFiring=true;}
+      if(e.code==='KeyE'||e.code==='KeyF')handleInteract();
+      if(e.code==='KeyM')setMapOpen(!mapOpen);
+    });
     window.addEventListener('keyup', e=>{keys[e.code]=false; if(e.code==='Space')isFiring=false;});
 
     let lookId=null, lx=0, ly=0;
@@ -574,16 +594,22 @@
     document.getElementById('btn-jump').addEventListener('click', jumpPlayer);
     document.getElementById('btn-enter').addEventListener('click', handleInteract);
     mini.addEventListener('click', () => setMapOpen(true));
-    document.getElementById('btn-close-map').addEventListener('click', () => setMapOpen(false));
+    document.getElementById('btn-close-map').addEventListener('click', () => closeAllModals());
     document.getElementById('btn-clear-pin').addEventListener('click', () => {userPin=null;pinGroup.visible=false;renderMap(fctx,full.width,true);});
     document.getElementById('mp-connect').addEventListener('click', () => {
       const nick = document.getElementById('mp-nick').value.trim();
       if (nick) mpNick = nick;
       connectWs(document.getElementById('mp-url').value.trim());
-      setModal('modal-mp', false);
+      closeAllModals();
     });
-    document.getElementById('close-mp').addEventListener('click', () => setModal('modal-mp', false));
-    document.getElementById('close-settings').addEventListener('click', () => {settings.sens=Number(document.getElementById('sens-range').value);settings.gfx=document.getElementById('gfx-select').value;applyGraphics();setModal('modal-settings',false);});
+    document.getElementById('close-mp').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); closeAllModals(); });
+    document.getElementById('close-settings').addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      settings.sens=Number(document.getElementById('sens-range').value);
+      settings.gfx=document.getElementById('gfx-select').value;
+      applyGraphics();
+      closeAllModals();
+    });
     document.getElementById('sens-range').addEventListener('input', e => document.getElementById('sens-val').textContent=Number(e.target.value).toFixed(1));
     document.getElementById('btn-poker').addEventListener('click', playPoker);
     document.getElementById('spin-100').addEventListener('click', () => spinSlots(100));
@@ -591,10 +617,12 @@
     document.getElementById('bet-red').addEventListener('click', () => betRoulette('red'));
     document.getElementById('bet-black').addEventListener('click', () => betRoulette('black'));
     document.getElementById('bet-zero').addEventListener('click', () => betRoulette('zero'));
-    document.getElementById('close-casino').addEventListener('click', () => setModal('modal-casino',false));
+    document.getElementById('close-casino').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); closeAllModals(); });
     document.getElementById('buy-hp').addEventListener('click', () => {if(player.score>=150){player.score-=150;player.hp=Math.min(100,player.hp+50);updateHud();}});
     document.getElementById('buy-ar').addEventListener('click', () => {if(player.score>=200){player.score-=200;player.armor=Math.min(100,player.armor+50);updateHud();}});
     document.getElementById('buy-neon').addEventListener('click', () => {if(player.score>=300){player.score-=300;player.neonCrosshair=true;document.getElementById('crosshair').style.filter='drop-shadow(0 0 8px #ff2a85)';updateHud();}});
+    document.getElementById('close-shop').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); closeAllModals(); });
+
     document.querySelectorAll('.w-btn[data-w]').forEach(btn => btn.addEventListener('click', () => {document.querySelectorAll('.w-btn[data-w]').forEach(b=>b.classList.remove('active'));btn.classList.add('active');player.weapon=Number(btn.dataset.w);}));
     const fireBtn = document.getElementById('btn-fire');
     fireBtn.addEventListener('touchstart', e=>{e.preventDefault();isFiring=true;}); fireBtn.addEventListener('touchend', ()=>isFiring=false);
@@ -605,6 +633,7 @@
     function animate(now) {
       requestAnimationFrame(animate);
       const dt = Math.min((now-last)/1000, 0.05); last = now;
+      if (interactCooldown > 0) interactCooldown = Math.max(0, interactCooldown - dt);
       if (!started) {renderer.render(scene, camera); return;}
 
       player.yaw += (player.targetYaw - player.yaw)*Math.min(1, dt*16);
@@ -631,7 +660,6 @@
         if(isFiring)fireWeapon();
       }
 
-      // Плавная интерполяция игроков и очистка вышедших
       for (const [id, rp] of remotePlayers) {
         if (now - rp.lastSeen > 8000) { scene.remove(rp.mesh); remotePlayers.delete(id); continue; }
         rp.mesh.position.x += (rp.tx - rp.mesh.position.x)*Math.min(1, dt*12);
