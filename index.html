@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="az">
+<html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Baku Vice 3D: Big City, Heli, Cars, Fire & MP</title>
+  <title>Baku Theft Wars 3D</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
@@ -18,16 +18,11 @@
       z-index: 10;
     }
     .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .panel { background: rgba(9, 12, 24, 0.85); border: 1px solid rgba(0, 240, 255, 0.35); border-radius: 12px; padding: 8px 11px; backdrop-filter: blur(6px); }
-    .city-row { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 14px; color: #ffbe0b; margin-bottom: 3px; }
-    .epaulette {
-      display: inline-flex; align-items: center; gap: 4px;
-      background: linear-gradient(135deg, #1b365d, #0f1f38);
-      border: 1px solid #ffd166; border-radius: 6px; padding: 2px 6px;
-      font-size: 11px; color: #ffd166; font-weight: 900;
-    }
-    .wanted { color: #ffbe0b; letter-spacing: 2px; font-size: 14px; }
-    .stats { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 700; }
+    .panel { background: rgba(9, 12, 24, 0.86); border: 1px solid rgba(0, 240, 255, 0.35); border-radius: 12px; padding: 8px 11px; backdrop-filter: blur(6px); }
+    .city-row { display: flex; align-items: center; gap: 7px; font-weight: 900; font-size: 13.5px; color: #ffbe0b; margin-bottom: 3px; flex-wrap: wrap; }
+    .epaulette { background: linear-gradient(135deg, #1b365d, #0f1f38); border: 1px solid #ffd166; border-radius: 6px; padding: 2px 6px; font-size: 10.5px; color: #ffd166; font-weight: 900; }
+    .wanted { color: #ffbe0b; letter-spacing: 2px; font-size: 13px; }
+    .stats { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; font-weight: 700; }
     .bars { display: flex; gap: 6px; margin-top: 2px; }
     .bar { width: 72px; height: 7px; background: #1e2538; border-radius: 4px; overflow: hidden; }
     .hp-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #ff2a85, #00f0ff); }
@@ -39,8 +34,22 @@
     .mission-text { font-size: 11px; color: #e8efff; line-height: 1.25; }
     .feed-pill { font-size: 10.5px; color: #d8f8ff; background: rgba(0, 240, 255, 0.14); border: 1px solid rgba(0, 240, 255, 0.45); border-radius: 999px; padding: 3px 10px; max-width: 270px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+    /* Отдельные контекстные меню для авто и вертолёта */
+    #vehicle-dock {
+      position: fixed; left: 50%; bottom: 132px; transform: translateX(-50%);
+      display: none; gap: 6px; flex-wrap: wrap; justify-content: center;
+      background: rgba(9, 12, 24, 0.92); border: 1.5px solid #ffbe0b;
+      border-radius: 14px; padding: 7px 9px; z-index: 18; pointer-events: auto;
+    }
+    .v-btn {
+      background: rgba(255, 255, 255, 0.1); border: 1px solid #00f0ff;
+      color: #fff; border-radius: 9px; padding: 7px 10px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+    .v-btn.on { background: #ffbe0b; color: #090c16; border-color: #ffbe0b; }
+    .v-btn.exit { background: #ff2a85; border-color: #ff2a85; }
+
     #quick-menu {
-      position: fixed; right: 10px; bottom: 215px;
+      position: fixed; right: 10px; bottom: 220px;
       display: none; flex-direction: column; gap: 6px;
       background: rgba(9, 12, 24, 0.96); border: 1.5px solid #00f0ff;
       border-radius: 12px; padding: 8px; z-index: 22; pointer-events: auto;
@@ -48,7 +57,7 @@
     .menu-btn { background: rgba(0, 240, 255, 0.16); border: 1px solid #00f0ff; color: #fff; padding: 8px 12px; border-radius: 9px; font-weight: 800; font-size: 12px; cursor: pointer; text-align: left; }
     .menu-btn.fs { background: linear-gradient(90deg, #ffbe0b, #ff2a85); color: #090c16; border: none; }
 
-    #prompt { position: fixed; left: 50%; bottom: 220px; transform: translateX(-50%); background: rgba(9, 12, 24, 0.94); border: 1px solid #ffbe0b; color: #fff; padding: 6px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; display: none; z-index: 12; }
+    #prompt { position: fixed; left: 50%; bottom: 225px; transform: translateX(-50%); background: rgba(9, 12, 24, 0.94); border: 1px solid #ffbe0b; color: #fff; padding: 6px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; display: none; z-index: 12; }
     #crosshair { position: fixed; left: 50%; top: 50%; width: 18px; height: 18px; transform: translate(-50%, -50%); pointer-events: none; z-index: 5; }
     #crosshair::before, #crosshair::after { content: ''; position: absolute; background: #00f0ff; }
     #crosshair::before { left: 8px; top: 0; width: 2px; height: 18px; }
@@ -56,7 +65,7 @@
 
     .bottom-bar { display: flex; justify-content: space-between; align-items: flex-end; }
     .left-cluster { display: flex; flex-direction: column; gap: 8px; }
-    #minimap { width: 118px; height: 118px; border-radius: 12px; background: rgba(9, 12, 24, 0.9); border: 1.5px solid rgba(0, 240, 255, 0.65); pointer-events: auto; cursor: pointer; }
+    #minimap { width: 116px; height: 116px; border-radius: 12px; background: rgba(9, 12, 24, 0.9); border: 1.5px solid rgba(0, 240, 255, 0.65); pointer-events: auto; cursor: pointer; }
     #joystick-zone { width: 114px; height: 114px; border-radius: 50%; background: rgba(255, 255, 255, 0.08); border: 2px solid rgba(0, 240, 255, 0.35); position: relative; pointer-events: auto; touch-action: none; }
     #joystick-knob { width: 44px; height: 44px; border-radius: 50%; background: rgba(0, 240, 255, 0.72); position: absolute; left: 35px; top: 35px; }
     .action-btns { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; pointer-events: auto; }
@@ -99,160 +108,161 @@
 <body>
   <canvas id="game-canvas"></canvas>
   <div id="crosshair"></div>
-  <div id="prompt">E / F: Qarşılıqlı əlaqə</div>
+  <div id="prompt">E / F: взаимодействие</div>
 
   <div id="hud">
     <div class="top-bar">
       <div class="panel stats">
         <div class="city-row">
-          <span>🐕 BAKI</span>
-          <span class="epaulette" id="epaulette-badge">🎖 LEYTENANT</span>
+          <span>🐕 БАКУ</span>
+          <span class="epaulette" id="epaulette-badge">🎖 ЛЕЙТЕНАНТ</span>
         </div>
         <div class="wanted" id="wanted-stars">☆☆☆☆☆</div>
-        <div>HP <span id="hp-text">100</span> | Zireh <span id="ar-text">50</span> | <span id="mode-text">Piyada</span></div>
+        <div>HP <span id="hp-text">100</span> | Броня <span id="ar-text">50</span> | <span id="mode-text">Пешком</span></div>
         <div class="bars">
           <div class="bar"><div class="hp-fill" id="hp-fill"></div></div>
           <div class="bar"><div class="ar-fill" id="ar-fill"></div></div>
         </div>
-        <div>💰 $<span id="score-text">1500</span> | 🌐 <span id="mp-status">Otaq</span></div>
+        <div>💰 $<span id="score-text">1500</span> | 🌐 <span id="mp-status">Комната</span></div>
       </div>
 
       <div class="right-stack">
         <div class="panel mission-box">
-          <div class="mission-title" id="mission-title">BÖYÜK BAKI ŞƏHƏRİ</div>
-          <div class="mission-text" id="mission-text">Maşın/Vertolyot: E/F. Qalx/En: Q/Z. Telefon: T.</div>
+          <div class="mission-title" id="mission-title">BAKU THEFT WARS</div>
+          <div class="mission-text" id="mission-text">Беги и прыгай на Space. У тачки и вертолёта своё меню снизу.</div>
         </div>
-        <div class="feed-pill" id="feed-pill">@baku_mp: MP otağı və rozısk aktivdir</div>
+        <div class="feed-pill" id="feed-pill">@baku_dtw: Имба-режим активен</div>
       </div>
     </div>
 
+    <div id="vehicle-dock"></div>
+
     <div class="bottom-bar">
       <div class="left-cluster">
-        <canvas id="minimap" width="118" height="118"></canvas>
+        <canvas id="minimap" width="116" height="116"></canvas>
         <div id="joystick-zone"><div id="joystick-knob"></div></div>
       </div>
       <div class="action-btns">
         <div class="row-btns">
-          <button class="w-btn menu-toggle" id="btn-menu">☰ Menyu</button>
+          <button class="w-btn menu-toggle" id="btn-menu">☰ Меню</button>
           <button class="w-btn" id="btn-phone">📱</button>
-          <button class="w-btn" id="btn-alt-up">▲</button>
-          <button class="w-btn" id="btn-alt-dn">▼</button>
+          <button class="w-btn" id="btn-jump">Прыжок</button>
           <button class="w-btn" id="btn-enter">E/F</button>
         </div>
         <div class="row-btns">
-          <button class="w-btn active" data-w="0">AK-47</button>
-          <button class="w-btn" data-w="1">Tüfəng</button>
-          <button class="w-btn fire-w" data-w="2">🔥 Alov</button>
+          <button class="w-btn active" data-w="0">АК-47</button>
+          <button class="w-btn" data-w="1">Дробовик</button>
+          <button class="w-btn fire-w" data-w="2">🔥 Огонь</button>
         </div>
-        <button id="btn-fire">ATƏŞ</button>
+        <button id="btn-fire">ОГОНЬ</button>
       </div>
     </div>
   </div>
 
   <div id="quick-menu">
     <button class="menu-btn fs" id="menu-fs">⛶ FULLSCREEN</button>
-    <button class="menu-btn" id="menu-phone">📱 Bakı Telefonu</button>
-    <button class="menu-btn" id="menu-map">🗺 Xəritə</button>
-    <button class="menu-btn" id="menu-mp">🌐 MP Otağı</button>
-    <button class="menu-btn" id="menu-radio">📻 Radio: Synth</button>
-    <button class="menu-btn" id="menu-settings">⚙ Ayarlar</button>
+    <button class="menu-btn" id="menu-phone">📱 Телефон Баку</button>
+    <button class="menu-btn" id="menu-map">🗺 Карта</button>
+    <button class="menu-btn" id="menu-mp">🌐 Мультиплеер</button>
+    <button class="menu-btn" id="menu-radio">📻 Радио: Synth</button>
+    <button class="menu-btn" id="menu-settings">⚙ Настройки</button>
   </div>
 
   <div class="modal" id="modal-phone">
-    <h3>📱 Bakı Telefonu</h3>
-    <p>Sürətli əməliyyatlar və rozısk idarəetməsi:</p>
+    <h3>📱 Телефон Баку</h3>
+    <p>Быстрый спавн и читы в стиле Dude Theft Wars:</p>
     <div class="modal-row">
-      <button class="m-btn sec" id="phone-tp-casino">🎰 Kazino</button>
-      <button class="m-btn" id="phone-tp-heli">🚁 Vertolyot</button>
+      <button class="m-btn sec" id="phone-spawn-car">🚗 Тачка рядом</button>
+      <button class="m-btn" id="phone-spawn-heli">🚁 Вертолёт рядом</button>
     </div>
     <div class="modal-row">
-      <button class="m-btn ghost" id="phone-clear-wanted">🛡 Rozısk -★</button>
-      <button class="m-btn sec" id="phone-bonus">💸 +$500</button>
+      <button class="m-btn ghost" id="phone-clear-wanted">🛡 Снять звёзды</button>
+      <button class="m-btn sec" id="phone-bonus">💸 +$1000</button>
     </div>
     <div class="modal-row" style="justify-content:flex-end;">
-      <button class="m-btn ghost" id="close-phone">Bağla</button>
+      <button class="m-btn ghost" id="close-phone">Закрыть</button>
     </div>
   </div>
 
   <div id="map-screen">
     <div class="map-header">
-      <div style="font-weight:800;color:#00f0ff;">BÖYÜK BAKI XƏRİTƏSİ</div>
+      <div style="font-weight:800;color:#00f0ff;">КАРТА БАКУ</div>
       <div style="display:flex;gap:6px;">
-        <button class="m-btn ghost" id="btn-clear-pin">Nişanı sil</button>
-        <button class="m-btn sec" id="btn-close-map">Bağla</button>
+        <button class="m-btn ghost" id="btn-clear-pin">Убрать метку</button>
+        <button class="m-btn sec" id="btn-close-map">Закрыть</button>
       </div>
     </div>
     <canvas id="fullmap" width="520" height="520"></canvas>
   </div>
 
   <div class="modal" id="modal-mp">
-    <h3>🌐 Multiplayer (MP)</h3>
-    <p>BroadcastChannel otağı aktivdir. İstəsən WebSocket (<code>wss://...</code>) qoş.</p>
-    <div class="modal-row"><input type="text" id="mp-nick" placeholder="Ləqəb (məs: BakuAce)" /></div>
-    <div class="modal-row"><input type="text" id="mp-url" placeholder="wss://... (opsional)" /></div>
+    <h3>🌐 Мультиплеер</h3>
+    <p>BroadcastChannel работает сразу. Можно подключить <code>wss://...</code>.</p>
+    <div class="modal-row"><input type="text" id="mp-nick" placeholder="Ник (например: BakuDude)" /></div>
+    <div class="modal-row"><input type="text" id="mp-url" placeholder="wss://... (необязательно)" /></div>
     <div class="modal-row">
-      <button class="m-btn sec" id="mp-connect">Qoşul</button>
-      <button class="m-btn ghost" id="close-mp">Bağla</button>
+      <button class="m-btn sec" id="mp-connect">Применить</button>
+      <button class="m-btn ghost" id="close-mp">Закрыть</button>
     </div>
   </div>
 
   <div class="modal" id="modal-casino">
     <h3>Caspian Royal Casino</h3>
-    <p id="casino-info">Masa bankı: <span id="casino-pot">$0</span>. Oyun seç:</p>
+    <p id="casino-info">Банк стола: <span id="casino-pot">$0</span>. Выберите игру:</p>
     <div class="poker-cards" id="poker-cards">
       <div class="card-box">A♠</div><div class="card-box">K♥</div><div class="card-box">Q♦</div><div class="card-box">J♣</div><div class="card-box">10♠</div>
     </div>
     <div class="modal-row">
-      <button class="m-btn sec" id="btn-poker">Poker $250</button>
-      <button class="m-btn" id="spin-100">Slot $100</button>
-      <button class="m-btn" id="spin-500">Slot $500</button>
+      <button class="m-btn sec" id="btn-poker">Покер $250</button>
+      <button class="m-btn" id="spin-100">Слоты $100</button>
+      <button class="m-btn" id="spin-500">Слоты $500</button>
     </div>
     <div class="slot-display" id="slot-display">💎 7️⃣ 🍒</div>
     <div class="roulette-bar">
-      <button class="r-btn" style="background:#d90429" id="bet-red">Qırmızı $200</button>
-      <button class="r-btn" style="background:#1b1b26;border:1px solid #888" id="bet-black">Qara $200</button>
+      <button class="r-btn" style="background:#d90429" id="bet-red">Красное $200</button>
+      <button class="r-btn" style="background:#1b1b26;border:1px solid #888" id="bet-black">Чёрное $200</button>
       <button class="r-btn" style="background:#009e60" id="bet-zero">Zero $200</button>
     </div>
     <div class="modal-row" style="justify-content:flex-end;">
-      <button class="m-btn ghost" id="close-casino">Çıx</button>
+      <button class="m-btn ghost" id="close-casino">Выйти</button>
     </div>
   </div>
 
   <div class="modal" id="modal-shop">
     <h3>Baku Market</h3>
     <div class="modal-row">
-      <button class="m-btn sec" id="buy-hp">Aptek +50 HP ($150)</button>
-      <button class="m-btn" id="buy-ar">Zireh +50 ($200)</button>
+      <button class="m-btn sec" id="buy-hp">Аптечка +50 HP ($150)</button>
+      <button class="m-btn" id="buy-ar">Броня +50 ($200)</button>
     </div>
     <div class="modal-row">
-      <button class="m-btn sec" id="buy-neon">Neon Nişan ($300)</button>
-      <button class="m-btn ghost" id="close-shop">Bağla</button>
+      <button class="m-btn sec" id="buy-neon">Неон-прицел ($300)</button>
+      <button class="m-btn ghost" id="close-shop">Закрыть</button>
     </div>
   </div>
 
   <div class="modal" id="modal-settings">
-    <h3>Ayarlar</h3>
+    <h3>Настройки</h3>
     <div class="modal-row">
-      <label>Həssaslıq: <span id="sens-val">1.0</span></label>
+      <label>Чувствительность: <span id="sens-val">1.0</span></label>
       <input type="range" id="sens-range" min="0.3" max="2.5" step="0.1" value="1.0" />
     </div>
     <div class="modal-row">
-      <label>Qrafika</label>
+      <label>Графика</label>
       <select id="gfx-select">
-        <option value="low">Aşağı</option>
-        <option value="med" selected>Orta</option>
-        <option value="ultra">Ultra</option>
+        <option value="low">Низкая</option>
+        <option value="med" selected>Средняя</option>
+        <option value="ultra">Ультра</option>
       </select>
     </div>
     <div class="modal-row" style="justify-content:flex-end;">
-      <button class="m-btn sec" id="close-settings">Saxla</button>
+      <button class="m-btn sec" id="close-settings">Сохранить</button>
     </div>
   </div>
 
   <div id="overlay">
-    <h1>🐕 BAKI VICE 3D</h1>
-    <p>Böyüdülmüş Bakı şəhəri, aqlay evlər, Alov Qüllələri, alov güllələri, maşınlar, vertolyotlar, rozısk, paqonya və MP.</p>
-    <button id="btn-start">OYNA</button>
+    <h1>🐕 BAKU THEFT WARS 3D</h1>
+    <p>Отдельные меню для машины и вертолёта, простой полёт с автозависанием, прыжок на бегу, огненные пули, полиция и MP.</p>
+    <button id="btn-start">ИГРАТЬ</button>
   </div>
 
   <script>
@@ -279,21 +289,13 @@
     function toggleQuickMenu() { const m = document.getElementById('quick-menu'); m.style.display = m.style.display === 'flex' ? 'none' : 'flex'; }
     function refreshLock() { modalOpen = ['modal-mp','modal-casino','modal-shop','modal-settings','modal-phone'].some(id => document.getElementById(id).style.display === 'block') || mapOpen; }
     function closeAllModals() {
-      ['modal-mp','modal-casino','modal-shop','modal-settings','modal-phone'].forEach(id => {
-        const el = document.getElementById(id); if (el) el.style.display = 'none';
-      });
+      ['modal-mp','modal-casino','modal-shop','modal-settings','modal-phone'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
       document.getElementById('map-screen').style.display = 'none';
-      closeQuickMenu(); mapOpen = false; modalOpen = false; interactCooldown = 0.5;
+      closeQuickMenu(); mapOpen = false; modalOpen = false; interactCooldown = 0.45;
       joyVec = { x: 0, y: 0 }; isFiring = false;
     }
-    function setModal(id, show) {
-      closeQuickMenu(); const el = document.getElementById(id); if (el) el.style.display = show ? 'block' : 'none';
-      refreshLock(); if (!show) interactCooldown = 0.5;
-    }
-    function setMapOpen(show) {
-      closeQuickMenu(); mapOpen = show; document.getElementById('map-screen').style.display = show ? 'flex' : 'none';
-      refreshLock(); if (show) renderMap(fctx, full.width, true); else interactCooldown = 0.5;
-    }
+    function setModal(id, show) { closeQuickMenu(); const el = document.getElementById(id); if (el) el.style.display = show ? 'block' : 'none'; refreshLock(); if (!show) interactCooldown = 0.45; }
+    function setMapOpen(show) { closeQuickMenu(); mapOpen = show; document.getElementById('map-screen').style.display = show ? 'flex' : 'none'; refreshLock(); if (show) renderMap(fctx, full.width, true); else interactCooldown = 0.45; }
     function pushFeed(msg) { document.getElementById('feed-pill').textContent = msg; }
 
     // Radio
@@ -303,7 +305,7 @@
     function cycleRadio() {
       radioIdx = (radioIdx + 1) % radioTracks.length;
       const mode = radioTracks[radioIdx];
-      document.getElementById('menu-radio').textContent = '📻 Radio: ' + mode;
+      document.getElementById('menu-radio').textContent = '📻 Радио: ' + mode;
       if (mode !== 'Off' && !audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
       if (audioCtx?.state === 'suspended') audioCtx.resume();
       clearInterval(radioTimer);
@@ -324,7 +326,7 @@
     function createAsphaltTex() {
       const c = document.createElement('canvas'); c.width = 512; c.height = 512; const ctx = c.getContext('2d');
       ctx.fillStyle = '#1b1d24'; ctx.fillRect(0, 0, 512, 512);
-      for (let i = 0; i < 6000; i++) { const v = 22 + Math.random()*30; ctx.fillStyle = `rgb(${v},${v},${v+6})`; ctx.fillRect(Math.random()*512, Math.random()*512, 2, 2); }
+      for (let i = 0; i < 5000; i++) { const v = 22 + Math.random()*30; ctx.fillStyle = `rgb(${v},${v},${v+6})`; ctx.fillRect(Math.random()*512, Math.random()*512, 2, 2); }
       ctx.fillStyle = '#e7c547'; for (let y = 10; y < 512; y += 64) ctx.fillRect(251, y, 10, 38);
       const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
     }
@@ -334,10 +336,9 @@
       ctx.fillStyle = '#b6a58e';
       for (let y = 0; y < 512; y += 18) ctx.fillRect(0, y, 256, 2);
       for (let y = 18; y < 486; y += 34) for (let x = 14; x < 242; x += 36) {
-        const lit = Math.random() > 0.62;
-        ctx.fillStyle = lit ? '#ffe7a3' : '#253243';
+        ctx.fillStyle = Math.random() > 0.62 ? '#ffe7a3' : '#253243';
         ctx.fillRect(x, y, 22, 19);
-        ctx.fillStyle = '#a8967f'; ctx.fillRect(x - 2, y + 19, 26, 4); // eyvan
+        ctx.fillStyle = '#a8967f'; ctx.fillRect(x - 2, y + 19, 26, 4);
       }
       ctx.fillStyle = accent; ctx.fillRect(0, 474, 256, 38);
       return new THREE.CanvasTexture(c);
@@ -369,23 +370,21 @@
     }
     applyGraphics();
 
-    // Big Baku Ground, Caspian Sea, Mud, Hills
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.MeshStandardMaterial({ color: 0x6b5846, roughness: 0.95 }));
     ground.rotation.x = -Math.PI/2; scene.add(ground);
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(1400, 460), new THREE.MeshStandardMaterial({ color: 0x0a4d78, roughness: 0.22, metalness: 0.65 }));
     sea.rotation.x = -Math.PI/2; sea.position.set(0, 0.03, -520); scene.add(sea);
 
-    for (let i = 0; i < 48; i++) {
+    for (let i = 0; i < 42; i++) {
       const mud = new THREE.Mesh(new THREE.CircleGeometry(6 + Math.random()*10, 12), new THREE.MeshStandardMaterial({ color: 0x3b2b1e, roughness: 1 }));
       mud.rotation.x = -Math.PI/2; mud.position.set((Math.random()-0.5)*760, 0.04, (Math.random()-0.5)*640); scene.add(mud);
     }
-    for (let i = 0; i < 28; i++) {
+    for (let i = 0; i < 24; i++) {
       const h = 75 + Math.random()*115, r = 55 + Math.random()*55;
       const hill = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), new THREE.MeshStandardMaterial({ color: 0x4b4238, roughness: 0.95 }));
-      const ang = (i/28)*Math.PI*2; hill.position.set(Math.cos(ang)*560, h/2 - 4, Math.sin(ang)*560); scene.add(hill);
+      const ang = (i/24)*Math.PI*2; hill.position.set(Math.cos(ang)*560, h/2 - 4, Math.sin(ang)*560); scene.add(hill);
     }
 
-    // Expanded Roads
     const roadTex = createAsphaltTex(); roadTex.repeat.set(1, 44);
     const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.45, metalness: 0.18 });
     const roadCoords = [-240, -160, -80, 0, 80, 160, 240];
@@ -395,7 +394,6 @@
       scene.add(r1, r2);
     }
 
-    // Flame Towers & Maiden Tower silhouette
     for (let i = 0; i < 3; i++) {
       const tower = new THREE.Mesh(new THREE.ConeGeometry(12, 96, 12), new THREE.MeshStandardMaterial({ color: 0x9ec5e8, emissive: 0x162b4d, roughness: 0.25, metalness: 0.7 }));
       tower.position.set(-280 + i * 24, 48, -220 + (i % 2) * 14);
@@ -404,7 +402,6 @@
     const maidenTower = new THREE.Mesh(new THREE.CylinderGeometry(8, 10, 34, 14), new THREE.MeshStandardMaterial({ color: 0xc9b498, roughness: 0.85 }));
     maidenTower.position.set(200, 17, -200); scene.add(maidenTower);
 
-    // Baku Houses & Bins beside buildings
     const casinoPos = new THREE.Vector3(-120, 0, -120);
     const shopPos = new THREE.Vector3(120, 0, 120);
     const buildingColliders = [];
@@ -418,11 +415,8 @@
       if (Math.abs(bx) < 16 && Math.abs(bz) < 16) continue;
       if (Math.random() > 0.12) {
         const w = 24 + Math.random()*10, d = 24 + Math.random()*10, h = 24 + Math.random()*64;
-        const tex = createBakuHouseTex(accents[Math.floor(Math.random()*accents.length)]);
-        const house = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55 }));
+        const house = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ map: createBakuHouseTex(accents[Math.floor(Math.random()*accents.length)]), roughness: 0.55 }));
         house.position.set(bx, h/2, bz); scene.add(house);
-        const roof = new THREE.Mesh(new THREE.BoxGeometry(w*0.55, 4, d*0.55), new THREE.MeshStandardMaterial({ color: 0x3b4252, roughness: 0.7 }));
-        roof.position.set(bx, h + 2, bz); scene.add(roof);
         buildingColliders.push({ x: bx, z: bz, hw: w/2 + 1.2, hd: d/2 + 1.2 });
 
         const bin = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.7, 1.2), new THREE.MeshStandardMaterial({ map: Math.random()>0.5 ? binTexGreen : binTexSlate, roughness: 0.65 }));
@@ -431,7 +425,6 @@
       }
     }
 
-    // Casino
     const casinoFloor = new THREE.Mesh(new THREE.BoxGeometry(28, 0.3, 24), new THREE.MeshStandardMaterial({ color: 0x2a0f1d, roughness: 0.3 }));
     casinoFloor.position.set(casinoPos.x, 0.15, casinoPos.z); scene.add(casinoFloor);
     function addWall(x, z, w, h, d) {
@@ -445,19 +438,17 @@
     addWall(casinoPos.x - 9.5, casinoPos.z + 12, 9, 10, 1.2);
     addWall(casinoPos.x + 9.5, casinoPos.z + 12, 9, 10, 1.2);
 
-    // Shop
     const shopMesh = new THREE.Mesh(new THREE.BoxGeometry(18, 9, 18), new THREE.MeshStandardMaterial({ map: createBakuHouseTex('#00f0ff') }));
     shopMesh.position.set(shopPos.x, 4.5, shopPos.z); scene.add(shopMesh);
     buildingColliders.push({ x: shopPos.x, z: shopPos.z, hw: 9.6, hd: 9.6 });
 
-    // Pin marker
     const pinGroup = new THREE.Group();
     const pinRing = new THREE.Mesh(new THREE.RingGeometry(4.2, 5.8, 24), new THREE.MeshBasicMaterial({ color: 0x00ff88, side: THREE.DoubleSide }));
     pinRing.rotation.x = -Math.PI/2; pinRing.position.y = 0.25;
     const pinBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 44, 8), new THREE.MeshBasicMaterial({ color: 0x00ff88, transparent: true, opacity: 0.35 }));
     pinBeam.position.y = 22; pinGroup.add(pinRing, pinBeam); pinGroup.visible = false; scene.add(pinGroup);
 
-    // Cars (with impulse)
+    // Cars
     const cars = [];
     function spawnCar(x, z, color, isPolice = false) {
       const g = new THREE.Group();
@@ -470,17 +461,16 @@
         siren.position.set(0, 2.45, -0.2); g.add(siren);
       }
       g.position.set(x, 0, z); scene.add(g);
-      cars.push({ mesh: g, x, z, vx: 0, vz: 0, yaw: 0, isPolice });
+      cars.push({ mesh: g, x, z, vx: 0, vz: 0, yaw: 0, isPolice, nitro: false, drift: false });
+      return cars.length - 1;
     }
     spawnCar(0, 8, 0xff2a85, false);
     spawnCar(80, 14, 0x00f0ff, false);
     spawnCar(-80, 20, 0xffbe0b, false);
-    spawnCar(160, -40, 0x72efdd, false);
     spawnCar(0, -80, 0x112244, true);
     spawnCar(160, -80, 0x112244, true);
-    spawnCar(-160, 80, 0x112244, true);
 
-    // Helicopters (multiple)
+    // Helicopters with hover assist
     const helis = [];
     function spawnHeli(x, z) {
       const g = new THREE.Group();
@@ -489,16 +479,16 @@
       const rotor = new THREE.Mesh(new THREE.BoxGeometry(12, 0.18, 0.65), new THREE.MeshBasicMaterial({ color: 0xe2e8f0 }));
       rotor.position.y = 3.1; g.add(rotor);
       g.position.set(x, 0.5, z); scene.add(g);
-      helis.push({ group: g, rotor, x, y: 0.5, z, vx: 0, vy: 0, vz: 0, yaw: 0 });
+      helis.push({ group: g, rotor, x, y: 0.5, z, vx: 0, vy: 0, vz: 0, yaw: 0, hover: true, turbo: false, liftCmd: 0 });
+      return helis.length - 1;
     }
     spawnHeli(0, -160);
     spawnHeli(240, -160);
 
-    // Police NPCs
     const cops = [];
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 10; i++) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.9, 0.7), new THREE.MeshStandardMaterial({ color: 0x1d4ed8 }));
-      const cx = (i - 5.5) * 28, cz = -78;
+      const cx = (i - 4.5) * 32, cz = -78;
       m.position.set(cx, 0.95, cz); scene.add(m);
       cops.push({ mesh: m, x: cx, z: cz, vx: 0, vz: 0 });
     }
@@ -515,9 +505,48 @@
       return false;
     }
     function getRankName() {
-      if (player.wanted >= 4) return 'GENERAL';
-      if (player.wanted >= 2) return 'KAPİTAN';
-      return 'LEYTENANT';
+      if (player.wanted >= 4) return 'ГЕНЕРАЛ';
+      if (player.wanted >= 2) return 'КАПИТАН';
+      return 'ЛЕЙТЕНАНТ';
+    }
+    function renderVehicleDock() {
+      const dock = document.getElementById('vehicle-dock');
+      if (player.vehicleType === 'car' && cars[player.vehicleIdx]) {
+        const c = cars[player.vehicleIdx];
+        dock.style.display = 'flex';
+        dock.innerHTML = `
+          <button class="v-btn ${c.nitro?'on':''}" id="v-nitro">⚡ НИТРО</button>
+          <button class="v-btn ${c.drift?'on':''}" id="v-drift">🌀 ДРИФТ</button>
+          <button class="v-btn" id="v-horn">📢 СИГНАЛ</button>
+          <button class="v-btn exit" id="v-exit">🚪 ВЫЙТИ</button>
+        `;
+        document.getElementById('v-nitro').onclick = () => { c.nitro = !c.nitro; renderVehicleDock(); };
+        document.getElementById('v-drift').onclick = () => { c.drift = !c.drift; renderVehicleDock(); };
+        document.getElementById('v-horn').onclick = () => { pushFeed('📢 БИ-БИП! Баку проснулся'); player.wanted = Math.min(5, player.wanted + (Math.random()>0.7?1:0)); updateHud(); };
+        document.getElementById('v-exit').onclick = exitVehicle;
+      } else if (player.vehicleType === 'heli' && helis[player.vehicleIdx]) {
+        const h = helis[player.vehicleIdx];
+        dock.style.display = 'flex';
+        dock.innerHTML = `
+          <button class="v-btn" id="h-up">▲ ВЗЛЁТ</button>
+          <button class="v-btn" id="h-dn">▼ СПУСК</button>
+          <button class="v-btn ${h.hover?'on':''}" id="h-hover">⚓ ЗАВИСНУТЬ</button>
+          <button class="v-btn ${h.turbo?'on':''}" id="h-turbo">🚀 ТУРБО</button>
+          <button class="v-btn exit" id="h-exit">🚪 ВЫЙТИ</button>
+        `;
+        const up = document.getElementById('h-up'), dn = document.getElementById('h-dn');
+        up.onpointerdown = () => h.liftCmd = 1; up.onpointerup = up.onpointerleave = () => h.liftCmd = 0;
+        dn.onpointerdown = () => h.liftCmd = -1; dn.onpointerup = dn.onpointerleave = () => h.liftCmd = 0;
+        document.getElementById('h-hover').onclick = () => { h.hover = !h.hover; h.vy = 0; renderVehicleDock(); };
+        document.getElementById('h-turbo').onclick = () => { h.turbo = !h.turbo; renderVehicleDock(); };
+        document.getElementById('h-exit').onclick = exitVehicle;
+      } else {
+        dock.style.display = 'none';
+      }
+    }
+    function exitVehicle() {
+      player.vehicleType = null; player.vehicleIdx = -1; player.y = 2.4; player.vy = 2; interactCooldown = 0.45;
+      renderVehicleDock(); updateHud();
     }
     function updateHud() {
       document.getElementById('hp-text').textContent = Math.round(player.hp);
@@ -529,25 +558,31 @@
       const w = Math.max(0, Math.min(5, player.wanted));
       document.getElementById('wanted-stars').textContent = '★'.repeat(w) + '☆'.repeat(5 - w);
       document.getElementById('epaulette-badge').textContent = '🎖 ' + getRankName();
-      document.getElementById('mode-text').textContent = player.vehicleType === 'car' ? 'Maşın' : (player.vehicleType === 'heli' ? 'Vertolyot' : 'Piyada');
+      document.getElementById('mode-text').textContent = player.vehicleType === 'car' ? 'Машина' : (player.vehicleType === 'heli' ? 'Вертолёт' : 'Пешком');
+    }
+
+    function jumpOnRun() {
+      if (player.vehicleType === 'heli' && helis[player.vehicleIdx]) { helis[player.vehicleIdx].y = Math.min(140, helis[player.vehicleIdx].y + 8); return; }
+      if (player.vehicleType) return;
+      if (player.grounded) { player.vy = 11.5; player.grounded = false; }
     }
 
     function handleInteract() {
       if (modalOpen || interactCooldown > 0) return;
-      if (player.vehicleType) { player.vehicleType = null; player.vehicleIdx = -1; player.y = 2.2; interactCooldown = 0.5; updateHud(); return; }
+      if (player.vehicleType) { exitVehicle(); return; }
       if (Math.hypot(player.x-casinoPos.x, player.z-casinoPos.z) < 15) { setModal('modal-casino', true); return; }
       if (Math.hypot(player.x-shopPos.x, player.z-shopPos.z) < 14) { setModal('modal-shop', true); return; }
       for (let i = 0; i < helis.length; i++) {
-        if (Math.hypot(player.x-helis[i].x, player.z-helis[i].z) < 10) { player.vehicleType = 'heli'; player.vehicleIdx = i; interactCooldown = 0.5; updateHud(); return; }
+        if (Math.hypot(player.x-helis[i].x, player.z-helis[i].z) < 10.5) { player.vehicleType = 'heli'; player.vehicleIdx = i; interactCooldown = 0.45; renderVehicleDock(); updateHud(); return; }
       }
       for (let i = 0; i < cars.length; i++) {
-        if (Math.hypot(player.x-cars[i].x, player.z-cars[i].z) < 7) { player.vehicleType = 'car'; player.vehicleIdx = i; interactCooldown = 0.5; updateHud(); return; }
+        if (Math.hypot(player.x-cars[i].x, player.z-cars[i].z) < 7.5) { player.vehicleType = 'car'; player.vehicleIdx = i; interactCooldown = 0.45; renderVehicleDock(); updateHud(); return; }
       }
     }
 
     // MP
     const mpId = 'baku_' + Math.random().toString(36).slice(2, 7);
-    let mpNick = 'BakuPlayer_' + mpId.slice(-3);
+    let mpNick = 'BakuDude_' + mpId.slice(-3);
     const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('baku_vice_mp_room') : null;
     let mpSocket = null;
     const remotePlayers = new Map();
@@ -567,7 +602,7 @@
       let d; try { d = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return; }
       if (!d || d.id === mpId) return;
       if (d.type === 'pos') upsertRemotePlayer(d);
-      if (d.type === 'shoot') { upsertRemotePlayer(d); pushFeed(`@${d.nick || d.id}: atəş`); }
+      if (d.type === 'shoot') { upsertRemotePlayer(d); pushFeed(`@${d.nick || d.id}: выстрел`); }
     }
     if (channel) channel.onmessage = e => handleMpMessage(e.data);
     function sendMpMessage(payload) {
@@ -576,19 +611,19 @@
       if (mpSocket && mpSocket.readyState === WebSocket.OPEN) mpSocket.send(JSON.stringify(payload));
     }
     function connectWs(url) {
-      if (!url) { document.getElementById('mp-status').textContent = 'Otaq'; return; }
+      if (!url) { document.getElementById('mp-status').textContent = 'Комната'; return; }
       try {
         mpSocket?.close(); mpSocket = new WebSocket(url);
-        mpSocket.onopen = () => { document.getElementById('mp-status').textContent = 'WS Online'; pushFeed('@mp: WS qoşuldu'); };
-        mpSocket.onclose = () => { document.getElementById('mp-status').textContent = 'Otaq'; };
+        mpSocket.onopen = () => { document.getElementById('mp-status').textContent = 'WS Онлайн'; pushFeed('@mp: WS подключён'); };
+        mpSocket.onclose = () => { document.getElementById('mp-status').textContent = 'Комната'; };
         mpSocket.onmessage = e => handleMpMessage(e.data);
-      } catch { pushFeed('@mp: WS xətası'); }
+      } catch { pushFeed('@mp: Ошибка WS'); }
     }
 
     function spawnFlameBurst(pos) {
       for (let k = 0; k < 6; k++) {
-        const f = new THREE.Mesh(new THREE.SphereGeometry(0.5 + Math.random()*0.45, 6, 6), new THREE.MeshBasicMaterial({ color: Math.random()>0.5 ? 0xff5400 : 0xffbe0b }));
-        f.position.copy(pos).add(new THREE.Vector3((Math.random()-0.5)*1.8, Math.random()*1.1, (Math.random()-0.5)*1.8));
+        const f = new THREE.Mesh(new THREE.SphereGeometry(0.55 + Math.random()*0.5, 6, 6), new THREE.MeshBasicMaterial({ color: Math.random()>0.5 ? 0xff5400 : 0xffbe0b }));
+        f.position.copy(pos).add(new THREE.Vector3((Math.random()-0.5)*2, Math.random()*1.2, (Math.random()-0.5)*2));
         scene.add(f); flames.push({ mesh: f, life: 0.75 });
       }
     }
@@ -596,11 +631,11 @@
     function fireWeapon() {
       if (modalOpen || player.fireCd > 0) return;
       const isFire = player.weapon === 2;
-      player.fireCd = player.weapon === 1 ? 0.5 : (isFire ? 0.16 : 0.12);
+      player.fireCd = player.weapon === 1 ? 0.45 : (isFire ? 0.14 : 0.11);
       const dir = new THREE.Vector3(0,0,-1).applyEuler(camera.rotation);
-      const b = new THREE.Mesh(new THREE.SphereGeometry(isFire ? 0.36 : 0.16, 6, 6), new THREE.MeshBasicMaterial({ color: isFire ? 0xff5400 : 0x00f0ff }));
+      const b = new THREE.Mesh(new THREE.SphereGeometry(isFire ? 0.38 : 0.17, 6, 6), new THREE.MeshBasicMaterial({ color: isFire ? 0xff5400 : 0x00f0ff }));
       b.position.copy(camera.position).addScaledVector(dir, 1.8); scene.add(b);
-      bullets.push({ mesh: b, vel: dir.multiplyScalar(isFire ? 88 : 120), life: 1.7, isFire });
+      bullets.push({ mesh: b, vel: dir.multiplyScalar(isFire ? 92 : 128), life: 1.7, isFire });
       sendMpMessage({ type: 'shoot', id: mpId, x: player.x, y: player.y, z: player.z, yaw: player.yaw });
     }
 
@@ -612,7 +647,7 @@
       document.querySelectorAll('#poker-cards .card-box').forEach((box,i) => { box.textContent = hand[i]; box.style.color = (hand[i].includes('♥')||hand[i].includes('♦')) ? '#d90429' : '#090c16'; });
       const win = (new Set(hand.map(c => c.slice(0,-1))).size < 5) ? Math.min(casinoPot, bet*2) : 0;
       casinoPot -= win; player.score += win;
-      document.getElementById('casino-info').innerHTML = `Masa bankı: <span id="casino-pot">$${casinoPot}</span>. ${win ? 'Cüt! +$'+win : 'Kombinasiya yoxdur.'}`;
+      document.getElementById('casino-info').innerHTML = `Банк стола: <span id="casino-pot">$${casinoPot}</span>. ${win ? 'Пара! +$'+win : 'Мимо.'}`;
       updateHud();
     }
     function spinSlots(bet) {
@@ -621,7 +656,7 @@
       document.getElementById('slot-display').textContent = r.join(' ');
       const win = (r[0]===r[1]&&r[1]===r[2]) ? bet*6 : ((r[0]===r[1]||r[1]===r[2]||r[0]===r[2]) ? bet*2 : 0);
       casinoPot = Math.max(0, casinoPot - win); player.score += win;
-      document.getElementById('casino-info').innerHTML = `Masa bankı: <span id="casino-pot">$${casinoPot}</span>. ${win ? '+$'+win+'!' : 'Uduzdun.'}`;
+      document.getElementById('casino-info').innerHTML = `Банк стола: <span id="casino-pot">$${casinoPot}</span>. ${win ? '+$'+win+'!' : 'Мимо.'}`;
       updateHud();
     }
     function betRoulette(choice) {
@@ -630,7 +665,7 @@
       const col = n===0 ? 'zero' : (reds.includes(n) ? 'red' : 'black');
       const win = choice==='zero'&&col==='zero' ? bet*14 : (choice===col ? bet*2 : 0);
       casinoPot = Math.max(0, casinoPot - win); player.score += win;
-      document.getElementById('casino-info').innerHTML = `Masa bankı: <span id="casino-pot">$${casinoPot}</span>. ${n} (${col}). ${win ? '+$'+win : 'Uduzdun.'}`;
+      document.getElementById('casino-info').innerHTML = `Банк стола: <span id="casino-pot">$${casinoPot}</span>. ${n} (${col}). ${win ? '+$'+win : 'Мимо.'}`;
       updateHud();
     }
 
@@ -658,15 +693,16 @@
     });
 
     // Input
-    const keys={}; let isFiring=false, joyVec={x:0,y:0}, started=false, altHold=0;
+    const keys={}; let isFiring=false, joyVec={x:0,y:0}, started=false;
     window.addEventListener('keydown', e=>{
       keys[e.code]=true;
       if(e.code==='Escape'){closeAllModals();return;}
       if(e.code==='KeyT'){setModal('modal-phone', true);return;}
+      if(e.code==='Space'){jumpOnRun();if(!player.vehicleType)isFiring=true;}
       if(e.code==='KeyE'||e.code==='KeyF')handleInteract();
       if(e.code==='KeyM')setMapOpen(!mapOpen);
     });
-    window.addEventListener('keyup', e=>{keys[e.code]=false;});
+    window.addEventListener('keyup', e=>{keys[e.code]=false; if(e.code==='Space')isFiring=false;});
 
     let lookId=null, lx=0, ly=0;
     canvas.addEventListener('touchstart', e=>{if(modalOpen)return; for(const t of e.changedTouches)if(t.clientX>window.innerWidth*0.32&&lookId===null){lookId=t.identifier;lx=t.clientX;ly=t.clientY;}},{passive:true});
@@ -693,16 +729,19 @@
     document.getElementById('menu-radio').addEventListener('click', cycleRadio);
     document.getElementById('menu-settings').addEventListener('click', () => setModal('modal-settings', true));
 
-    const altUp = document.getElementById('btn-alt-up'), altDn = document.getElementById('btn-alt-dn');
-    altUp.addEventListener('touchstart', e=>{e.preventDefault();altHold=1;}); altUp.addEventListener('touchend', ()=>altHold=0);
-    altDn.addEventListener('touchstart', e=>{e.preventDefault();altHold=-1;}); altDn.addEventListener('touchend', ()=>altHold=0);
-
-    document.getElementById('phone-tp-casino').addEventListener('click', () => { player.vehicleType=null; player.x=casinoPos.x; player.z=casinoPos.z+16; closeAllModals(); });
-    document.getElementById('phone-tp-heli').addEventListener('click', () => { player.vehicleType=null; player.x=helis[0].x; player.z=helis[0].z+10; closeAllModals(); });
-    document.getElementById('phone-clear-wanted').addEventListener('click', () => { player.wanted=Math.max(0,player.wanted-1); updateHud(); });
-    document.getElementById('phone-bonus').addEventListener('click', () => { player.score+=500; updateHud(); });
+    document.getElementById('phone-spawn-car').addEventListener('click', () => {
+      const idx = spawnCar(player.x + 5, player.z - 5, 0xff2a85, false);
+      player.vehicleType = 'car'; player.vehicleIdx = idx; closeAllModals(); renderVehicleDock(); updateHud();
+    });
+    document.getElementById('phone-spawn-heli').addEventListener('click', () => {
+      const idx = spawnHeli(player.x + 6, player.z - 8);
+      helis[idx].y = 8; player.vehicleType = 'heli'; player.vehicleIdx = idx; closeAllModals(); renderVehicleDock(); updateHud();
+    });
+    document.getElementById('phone-clear-wanted').addEventListener('click', () => { player.wanted = 0; updateHud(); });
+    document.getElementById('phone-bonus').addEventListener('click', () => { player.score += 1000; updateHud(); });
     document.getElementById('close-phone').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); closeAllModals(); });
 
+    document.getElementById('btn-jump').addEventListener('click', jumpOnRun);
     document.getElementById('btn-enter').addEventListener('click', handleInteract);
     mini.addEventListener('click', () => setMapOpen(true));
     document.getElementById('btn-close-map').addEventListener('click', () => closeAllModals());
@@ -736,54 +775,57 @@
       if (interactCooldown > 0) interactCooldown = Math.max(0, interactCooldown - dt);
       for (let i = 0; i < helis.length; i++) {
         const active = player.vehicleType === 'heli' && player.vehicleIdx === i;
-        helis[i].rotor.rotation.y += dt * (active ? 32 : 6);
+        helis[i].rotor.rotation.y += dt * (active ? 34 : 6);
       }
       if (!started) {renderer.render(scene, camera); return;}
 
       player.yaw += (player.targetYaw - player.yaw)*Math.min(1, dt*16);
       player.pitch += (player.targetPitch - player.pitch)*Math.min(1, dt*16);
-      if (userPin && Math.hypot(player.x-userPin.x, player.z-userPin.z)<14){userPin=null;pinGroup.visible=false;pushFeed('@gps: Çatdınız');}
+      if (userPin && Math.hypot(player.x-userPin.x, player.z-userPin.z)<14){userPin=null;pinGroup.visible=false;pushFeed('@gps: Прибыли');}
 
       if (!modalOpen) {
         const mf=(keys['KeyW']||keys['ArrowUp']?1:0)-(keys['KeyS']||keys['ArrowDown']?1:0)-joyVec.y;
         const mr=(keys['KeyD']||keys['ArrowRight']?1:0)-(keys['KeyA']||keys['ArrowLeft']?1:0)+joyVec.x;
-        const alt = altHold || (keys['KeyQ']?1:0) - (keys['KeyZ']?1:0);
 
         if (player.vehicleType === 'car' && cars[player.vehicleIdx]) {
           const c = cars[player.vehicleIdx];
-          c.yaw -= mr * 2.3 * dt;
-          c.vx += (-Math.sin(c.yaw) * mf * 42 - c.vx) * Math.min(1, dt*4);
-          c.vz += (-Math.cos(c.yaw) * mf * 42 - c.vz) * Math.min(1, dt*4);
+          const turnRate = c.drift ? 3.5 : 2.3;
+          const power = c.nitro ? 72 : 44;
+          c.yaw -= mr * turnRate * dt;
+          c.vx += (-Math.sin(c.yaw) * mf * power - c.vx) * Math.min(1, dt*(c.drift?2.2:4.2));
+          c.vz += (-Math.cos(c.yaw) * mf * power - c.vz) * Math.min(1, dt*(c.drift?2.2:4.2));
           const nx = c.x + c.vx * dt, nz = c.z + c.vz * dt;
-          if (!collidesBuilding(nx, c.z, 2.3)) c.x = nx; else c.vx *= -0.5;
-          if (!collidesBuilding(c.x, nz, 2.3)) c.z = nz; else c.vz *= -0.5;
+          if (!collidesBuilding(nx, c.z, 2.3)) c.x = nx; else c.vx *= -0.55;
+          if (!collidesBuilding(c.x, nz, 2.3)) c.z = nz; else c.vz *= -0.55;
           c.mesh.position.set(c.x, 0, c.z); c.mesh.rotation.y = c.yaw;
           player.x = c.x; player.z = c.z; player.y = 3.2; player.yaw = c.yaw;
         } else if (player.vehicleType === 'heli' && helis[player.vehicleIdx]) {
           const h = helis[player.vehicleIdx];
-          h.yaw -= mr * 1.9 * dt;
-          h.vx += (-Math.sin(h.yaw) * mf * 36 - h.vx) * Math.min(1, dt*3);
-          h.vz += (-Math.cos(h.yaw) * mf * 36 - h.vz) * Math.min(1, dt*3);
-          h.vy += (alt * 14 - 3.5) * dt;
-          h.x += h.vx * dt; h.z += h.vz * dt; h.y = Math.max(0.5, Math.min(130, h.y + h.vy * dt));
+          const spd = h.turbo ? 64 : 34;
+          h.yaw -= mr * 2.0 * dt;
+          h.vx += (-Math.sin(h.yaw) * mf * spd - h.vx) * Math.min(1, dt*4.5);
+          h.vz += (-Math.cos(h.yaw) * mf * spd - h.vz) * Math.min(1, dt*4.5);
+          const lift = h.liftCmd || ((keys['KeyQ']?1:0) - (keys['KeyZ']?1:0));
+          if (lift !== 0) h.vy = lift * 18;
+          else if (h.hover) h.vy *= 0.82;
+          else h.vy -= 9 * dt;
+          h.x += h.vx * dt; h.z += h.vz * dt; h.y = Math.max(0.5, Math.min(150, h.y + h.vy * dt));
           h.group.position.set(h.x, h.y, h.z); h.group.rotation.y = h.yaw;
-          player.x = h.x; player.z = h.z; player.y = h.y + 3.5; player.yaw = h.yaw;
+          player.x = h.x; player.z = h.z; player.y = h.y + 3.6; player.yaw = h.yaw;
         } else {
-          const sp=16*dt, fx=-Math.sin(player.yaw), fz=-Math.cos(player.yaw), rx=Math.cos(player.yaw), rz=-Math.sin(player.yaw);
+          const sp=17*dt, fx=-Math.sin(player.yaw), fz=-Math.cos(player.yaw), rx=Math.cos(player.yaw), rz=-Math.sin(player.yaw);
           const nx=player.x+(fx*mf+rx*mr)*sp, nz=player.z+(fz*mf+rz*mr)*sp;
           if(!collidesBuilding(nx,player.z,1.0)&&Math.abs(nx)<440)player.x=nx;
           if(!collidesBuilding(player.x,nz,1.0)&&Math.abs(nz)<440)player.z=nz;
-          if (keys['Space'] && player.grounded) { player.vy = 10; player.grounded = false; }
-          player.vy-=24*dt; player.y+=player.vy*dt;
+          player.vy-=25*dt; player.y+=player.vy*dt;
           if(player.y<=2.0){player.y=2.0;player.vy=0;player.grounded=true;}
         }
 
-        // Car impulse & police pursuit
         for (let i = 0; i < cars.length; i++) {
           const c = cars[i];
           if (c.isPolice && player.wanted > 0 && (player.vehicleType !== 'car' || player.vehicleIdx !== i)) {
             const dx = player.x - c.x, dz = player.z - c.z, d = Math.hypot(dx, dz);
-            if (d > 10 && d < 260) { c.vx += (dx/d)*26*dt; c.vz += (dz/d)*26*dt; c.yaw = Math.atan2(-dx, -dz); }
+            if (d > 10 && d < 260) { c.vx += (dx/d)*28*dt; c.vz += (dz/d)*28*dt; c.yaw = Math.atan2(-dx, -dz); }
           }
           if (player.vehicleType !== 'car' || player.vehicleIdx !== i) {
             c.x += c.vx * dt; c.z += c.vz * dt; c.vx *= 0.94; c.vz *= 0.94;
@@ -791,8 +833,8 @@
           }
           for (let j = i + 1; j < cars.length; j++) {
             const o = cars[j], dx = o.x - c.x, dz = o.z - c.z, d = Math.hypot(dx, dz);
-            if (d > 0.01 && d < 4.8) {
-              const imp = (4.8 - d) * 4.5, nx = dx/d, nz = dz/d;
+            if (d > 0.01 && d < 4.9) {
+              const imp = (4.9 - d) * 5.2, nx = dx/d, nz = dz/d;
               o.vx += nx * imp; o.vz += nz * imp; c.vx -= nx * imp; c.vz -= nz * imp;
             }
           }
@@ -803,7 +845,7 @@
             const dx = player.x - cop.x, dz = player.z - cop.z, d = Math.hypot(dx, dz);
             if (d > 3 && d < 220) { cop.vx += (dx/d)*22*dt; cop.vz += (dz/d)*22*dt; }
             if (d < 14 && Math.random() < 0.025) {
-              const dmg = player.wanted * 1.4;
+              const dmg = player.wanted * 1.3;
               if (player.armor > 0) player.armor = Math.max(0, player.armor - dmg);
               else player.hp = Math.max(0, player.hp - dmg);
               updateHud();
@@ -816,11 +858,11 @@
         camera.position.set(player.x,player.y,player.z); camera.rotation.order='YXZ'; camera.rotation.y=player.yaw; camera.rotation.x=player.pitch;
 
         const pr=document.getElementById('prompt');
-        if(player.vehicleType){pr.textContent='E/F: Düş';pr.style.display='block';}
-        else if(Math.hypot(player.x-casinoPos.x,player.z-casinoPos.z)<15){pr.textContent='E/F: Kazino';pr.style.display='block';}
+        if(player.vehicleType){pr.textContent='E/F: Выйти';pr.style.display='block';}
+        else if(Math.hypot(player.x-casinoPos.x,player.z-casinoPos.z)<15){pr.textContent='E/F: Казино';pr.style.display='block';}
         else if(Math.hypot(player.x-shopPos.x,player.z-shopPos.z)<14){pr.textContent='E/F: Baku Market';pr.style.display='block';}
-        else if(helis.some(h=>Math.hypot(player.x-h.x,player.z-h.z)<10)){pr.textContent='E/F: Vertolyot';pr.style.display='block';}
-        else if(cars.some(c=>Math.hypot(player.x-c.x,player.z-c.z)<7)){pr.textContent='E/F: Maşın';pr.style.display='block';}
+        else if(helis.some(h=>Math.hypot(player.x-h.x,player.z-h.z)<10.5)){pr.textContent='E/F: Сесть в вертолёт';pr.style.display='block';}
+        else if(cars.some(c=>Math.hypot(player.x-c.x,player.z-c.z)<7.5)){pr.textContent='E/F: Сесть в машину';pr.style.display='block';}
         else pr.style.display='none';
 
         player.fireCd-=dt;
@@ -831,8 +873,8 @@
         const b=bullets[i]; b.mesh.position.addScaledVector(b.vel,dt); b.life-=dt;
         let hit = false;
         for (const c of cars) {
-          if (Math.hypot(b.mesh.position.x-c.x, b.mesh.position.z-c.z) < 3.2) {
-            c.vx += b.vel.x * 0.24; c.vz += b.vel.z * 0.24;
+          if (Math.hypot(b.mesh.position.x-c.x, b.mesh.position.z-c.z) < 3.4) {
+            c.vx += b.vel.x * 0.28; c.vz += b.vel.z * 0.28;
             if (b.isFire) spawnFlameBurst(b.mesh.position);
             player.wanted = Math.min(5, player.wanted + 1); updateHud(); hit = true; break;
           }
