@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Vice 3D: Diamond & Map</title>
+  <title>Vice 3D: Diamond Full</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
@@ -13,7 +13,7 @@
 
     #hud { position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 10px; z-index: 10; }
     .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .panel { background: rgba(11, 7, 22, 0.78); border: 1px solid rgba(0, 240, 255, 0.35); border-radius: 12px; padding: 8px 11px; backdrop-filter: blur(6px); }
+    .panel { background: rgba(11, 7, 22, 0.8); border: 1px solid rgba(0, 240, 255, 0.35); border-radius: 12px; padding: 8px 11px; backdrop-filter: blur(6px); }
     .stats { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 700; }
     .wanted { color: #ffbe0b; letter-spacing: 2px; font-size: 14px; }
     .bars { display: flex; gap: 6px; margin-top: 2px; }
@@ -22,15 +22,15 @@
     .ar-fill { width: 50%; height: 100%; background: linear-gradient(90deg, #72efdd, #4ea8de); }
 
     .right-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-    .mission-box { max-width: 230px; text-align: right; }
+    .mission-box { max-width: 235px; text-align: right; }
     .mission-title { color: #00f0ff; font-size: 11.5px; font-weight: 800; }
     .mission-text { font-size: 11px; color: #efe7ff; line-height: 1.25; }
-    .feed-pill { font-size: 10.5px; color: #ffd6eb; background: rgba(255, 42, 133, 0.22); border: 1px solid rgba(255, 42, 133, 0.55); border-radius: 999px; padding: 3px 9px; max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .feed-pill { font-size: 10.5px; color: #ffd6eb; background: rgba(255, 42, 133, 0.22); border: 1px solid rgba(255, 42, 133, 0.55); border-radius: 999px; padding: 3px 9px; max-width: 245px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .controls-top { display: flex; gap: 5px; pointer-events: auto; flex-wrap: wrap; justify-content: flex-end; }
     .btn-small { background: rgba(255, 42, 133, 0.24); border: 1px solid #ff2a85; color: #fff; padding: 6px 8px; border-radius: 8px; font-weight: 700; font-size: 11.5px; cursor: pointer; }
     .btn-small:active { background: #ff2a85; }
 
-    #prompt { position: fixed; left: 50%; bottom: 176px; transform: translateX(-50%); background: rgba(11, 7, 22, 0.9); border: 1px solid #00f0ff; padding: 6px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; display: none; z-index: 12; }
+    #prompt { position: fixed; left: 50%; bottom: 182px; transform: translateX(-50%); background: rgba(11, 7, 22, 0.92); border: 1px solid #00f0ff; padding: 6px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; display: none; z-index: 12; }
     #crosshair { position: fixed; left: 50%; top: 50%; width: 18px; height: 18px; transform: translate(-50%, -50%); pointer-events: none; z-index: 5; }
     #crosshair::before, #crosshair::after { content: ''; position: absolute; background: #00f0ff; }
     #crosshair::before { left: 8px; top: 0; width: 2px; height: 18px; }
@@ -47,18 +47,19 @@
     .w-btn.active { background: #00f0ff; color: #0b0716; }
     #btn-fire { width: 76px; height: 76px; border-radius: 50%; background: rgba(255, 42, 133, 0.45); border: 3px solid #ff2a85; color: #fff; font-weight: 900; font-size: 13px; }
 
-    /* Полноэкранная карта */
     #map-screen { position: fixed; inset: 0; background: rgba(8, 5, 16, 0.96); z-index: 28; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 14px; gap: 10px; }
     .map-header { width: min(94vw, 560px); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .map-title { font-size: 15px; font-weight: 800; color: #00f0ff; }
     .map-hint { font-size: 11.5px; color: #d8c8ff; text-align: center; max-width: 560px; }
     #fullmap { width: min(92vw, 520px); height: min(72vh, 520px); border-radius: 14px; border: 2px solid #00f0ff; background: #0d081c; touch-action: none; cursor: crosshair; }
 
-    .modal { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92vw, 420px); background: rgba(14, 8, 28, 0.96); border: 1.5px solid #00f0ff; border-radius: 14px; padding: 15px; display: none; z-index: 26; }
-    .modal h3 { color: #00f0ff; font-size: 16px; margin-bottom: 8px; }
+    .modal { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92vw, 430px); background: rgba(14, 8, 28, 0.97); border: 1.5px solid #00f0ff; border-radius: 14px; padding: 15px; display: none; z-index: 26; }
+    .modal h3 { color: #ffbe0b; font-size: 16px; margin-bottom: 8px; }
     .modal p { font-size: 12.5px; color: #ece4ff; line-height: 1.4; margin-bottom: 10px; }
-    .modal-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 12.5px; }
+    .modal-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 12.5px; flex-wrap: wrap; }
     .slot-display { font-size: 26px; letter-spacing: 8px; text-align: center; background: #090512; border: 1px solid #ffbe0b; border-radius: 10px; padding: 10px; margin: 8px 0; color: #ffbe0b; }
+    .roulette-bar { display: flex; gap: 6px; margin: 8px 0; }
+    .r-btn { flex: 1; padding: 8px; border-radius: 8px; border: none; font-weight: 800; cursor: pointer; color: #fff; }
     .m-btn { background: #ff2a85; color: #fff; border: none; border-radius: 8px; padding: 8px 12px; font-weight: 800; font-size: 12px; cursor: pointer; }
     .m-btn.sec { background: #00f0ff; color: #0b0716; }
     .m-btn.ghost { background: #261b3d; color: #fff; }
@@ -90,9 +91,10 @@
           <div class="mission-title" id="mission-title">МИССИЯ: СВЯЗНОЙ</div>
           <div class="mission-text" id="mission-text">Подойдите к NPC с жёлтым маячком и нажмите E/F.</div>
         </div>
-        <div class="feed-pill" id="feed-pill">@leonida_live: Нажмите на карту для метки</div>
+        <div class="feed-pill" id="feed-pill">@diamond: Коллизии, прыжок и фуллскрин готовы</div>
         <div class="controls-top">
-          <button class="btn-small" id="btn-open-map">🗺 Карта</button>
+          <button class="btn-small" id="btn-fullscreen" title="Полный экран">⛶</button>
+          <button class="btn-small" id="btn-open-map">🗺</button>
           <button class="btn-small" id="btn-settings">⚙</button>
           <button class="btn-small" id="btn-radio">📻 Synth</button>
           <button class="btn-small" id="btn-spawn-car">🚗</button>
@@ -108,6 +110,7 @@
       </div>
       <div class="action-btns">
         <div class="row-btns">
+          <button class="w-btn" id="btn-jump">Прыжок</button>
           <button class="w-btn" id="btn-enter">E/F</button>
           <button class="w-btn" id="btn-up">▲</button>
           <button class="w-btn" id="btn-down">▼</button>
@@ -131,7 +134,7 @@
       </div>
     </div>
     <canvas id="fullmap" width="520" height="520"></canvas>
-    <div class="map-hint">Нажмите в любое место, чтобы поставить метку. Нажмите по метке ещё раз, чтобы удалить её. При подходе метка пропадает сама.</div>
+    <div class="map-hint">Жёлтое: Казино Diamond. Голубое: Магазин. Зелёное: ваша метка (нажмите ещё раз, чтобы убрать).</div>
   </div>
 
   <!-- Настройки -->
@@ -158,14 +161,21 @@
     </div>
   </div>
 
-  <!-- Казино Diamond -->
+  <!-- Казино Diamond (GTA 5: Слоты + Рулетка) -->
   <div class="modal" id="modal-casino">
-    <h3>Diamond Casino (GTA 5 Style)</h3>
-    <p>Испытайте удачу на слотах. Три одинаковых символа дают джекпот x6.</p>
+    <h3>Diamond Casino & Resort</h3>
+    <p id="casino-status">Выберите ставку: слоты (x6 за 3 в ряд) или рулетка ($200).</p>
     <div class="slot-display" id="slot-display">🍒 💎 7️⃣</div>
     <div class="modal-row">
-      <button class="m-btn" id="spin-100">Крутить $100</button>
-      <button class="m-btn sec" id="spin-500">Крутить $500</button>
+      <button class="m-btn" id="spin-100">Слоты $100</button>
+      <button class="m-btn sec" id="spin-500">Слоты $500</button>
+    </div>
+    <div class="roulette-bar">
+      <button class="r-btn" style="background:#d90429" id="bet-red">Красное $200</button>
+      <button class="r-btn" style="background:#1b1b26;border:1px solid #888" id="bet-black">Чёрное $200</button>
+      <button class="r-btn" style="background:#009e60" id="bet-zero">Zero $200</button>
+    </div>
+    <div class="modal-row" style="justify-content:flex-end;">
       <button class="m-btn ghost" id="close-casino">Выйти</button>
     </div>
   </div>
@@ -195,44 +205,56 @@
 
   <div id="overlay">
     <h1>VICE 3D: DIAMOND</h1>
-    <p>Интерактивная карта с метками и стрелкой взгляда, стабильная камера в Telegram, настройки, Diamond Casino, магазины и миссия.</p>
+    <p>Здание казино Diamond со слотами и рулеткой, честные коллизии со стенами, прыжок, карта с метками и кнопка полного экрана.</p>
     <button id="btn-start">ИГРАТЬ</button>
   </div>
 
   <script>
-    if (window.Telegram && window.Telegram.WebApp) {
-      const wa = Telegram.WebApp;
+    const wa = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (wa) {
       wa.ready();
       wa.expand();
+      wa.requestFullscreen?.();
       wa.disableVerticalSwipes?.();
       wa.enableClosingConfirmation?.();
     }
 
+    function toggleFullscreen() {
+      const doc = document;
+      if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
+        const el = doc.documentElement;
+        if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        wa?.requestFullscreen?.();
+        pushFeed('@system: Полный экран включён');
+      } else {
+        if (doc.exitFullscreen) doc.exitFullscreen().catch(() => {});
+        else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+        wa?.exitFullscreen?.();
+        pushFeed('@system: Обычный режим');
+      }
+    }
+
     const settings = { sens: 1.0, gfx: 'med', radioVol: 0.4 };
     let modalOpen = false, mapOpen = false;
-    let userPin = null; // { x, z }
+    let userPin = null;
 
     function refreshOverlayLock() {
       const anyModal = ['modal-settings', 'modal-casino', 'modal-shop', 'modal-dialog']
         .some(id => document.getElementById(id).style.display === 'block');
       modalOpen = anyModal || mapOpen;
     }
-
     function setModal(id, show) {
       document.getElementById(id).style.display = show ? 'block' : 'none';
       refreshOverlayLock();
     }
-
     function setMapOpen(show) {
       mapOpen = show;
       document.getElementById('map-screen').style.display = show ? 'flex' : 'none';
       refreshOverlayLock();
       if (show) drawFullmap();
     }
-
-    function pushFeed(msg) {
-      document.getElementById('feed-pill').textContent = msg;
-    }
+    function pushFeed(msg) { document.getElementById('feed-pill').textContent = msg; }
 
     // Радио Web Audio
     const radioTracks = ['Synth', 'Trap', 'Off'];
@@ -280,8 +302,7 @@
       }
       ctx.fillStyle = '#e7c547';
       for (let y = 10; y < 512; y += 64) ctx.fillRect(251, y, 10, 38);
-      const t = new THREE.CanvasTexture(c);
-      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping;
       return t;
     }
     function createBuildingTexture(neon) {
@@ -351,32 +372,52 @@
           const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ map: createBuildingTexture(neons[Math.floor(Math.random() * neons.length)]), roughness: 0.38, metalness: 0.28 }));
           m.position.set(bx, h / 2, bz); m.castShadow = true; m.receiveShadow = true;
           scene.add(m);
-          buildingColliders.push({ x: bx, z: bz, hw: w / 2 + 1.4, hd: d / 2 + 1.4 });
+          buildingColliders.push({ x: bx, z: bz, hw: w / 2 + 1.6, hd: d / 2 + 1.6 });
         }
       }
     }
 
+    // Полноценное 3D здание Diamond Casino (GTA 5 стиль)
     const casinoPos = new THREE.Vector3(-45, 0.2, -45);
-    const shopPos = new THREE.Vector3(45, 0.2, 45);
-    function addZoneBeacon(pos, hex) {
-      const ring = new THREE.Mesh(new THREE.RingGeometry(4.5, 6.0, 28), new THREE.MeshBasicMaterial({ color: hex, side: THREE.DoubleSide }));
-      ring.rotation.x = -Math.PI / 2; ring.position.copy(pos);
-      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 18, 8), new THREE.MeshBasicMaterial({ color: hex, transparent: true, opacity: 0.35 }));
-      pillar.position.set(pos.x, 9, pos.z);
-      scene.add(ring, pillar);
+    const casinoGroup = new THREE.Group();
+    const cBase = new THREE.Mesh(new THREE.BoxGeometry(20, 12, 16), new THREE.MeshStandardMaterial({ color: 0x1d1333, metalness: 0.6, roughness: 0.25 }));
+    cBase.position.set(0, 6, 0);
+    const cSign = new THREE.Mesh(new THREE.BoxGeometry(14, 2.4, 1.2), new THREE.MeshBasicMaterial({ color: 0xffbe0b }));
+    cSign.position.set(0, 13.5, 6.5);
+    const cCarpet = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 14), new THREE.MeshBasicMaterial({ color: 0xd90429 }));
+    cCarpet.rotation.x = -Math.PI / 2; cCarpet.position.set(0, 0.12, 12);
+    casinoGroup.add(cBase, cSign, cCarpet);
+    for (const px of [-7, -3.5, 3.5, 7]) {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 12, 10), new THREE.MeshStandardMaterial({ color: 0xffd166, metalness: 0.85, roughness: 0.2 }));
+      col.position.set(px, 6, 8.4);
+      casinoGroup.add(col);
     }
-    addZoneBeacon(casinoPos, 0xffbe0b);
+    casinoGroup.position.set(casinoPos.x, 0, casinoPos.z);
+    scene.add(casinoGroup);
+    buildingColliders.push({ x: casinoPos.x, z: casinoPos.z - 2, hw: 10.6, hd: 8.6 });
+
+    // Зона магазина
+    const shopPos = new THREE.Vector3(45, 0.2, 45);
+    const shopBuilding = new THREE.Mesh(new THREE.BoxGeometry(12, 7, 12), new THREE.MeshStandardMaterial({ map: createBuildingTexture('#00f0ff'), roughness: 0.4 }));
+    shopBuilding.position.set(shopPos.x, 3.5, shopPos.z - 7);
+    scene.add(shopBuilding);
+    buildingColliders.push({ x: shopPos.x, z: shopPos.z - 7, hw: 6.8, hd: 6.8 });
+
+    function addZoneBeacon(pos, hex) {
+      const ring = new THREE.Mesh(new THREE.RingGeometry(4.2, 5.5, 28), new THREE.MeshBasicMaterial({ color: hex, side: THREE.DoubleSide }));
+      ring.rotation.x = -Math.PI / 2; ring.position.copy(pos);
+      scene.add(ring);
+    }
+    addZoneBeacon(new THREE.Vector3(casinoPos.x, 0.2, casinoPos.z + 11.5), 0xffbe0b);
     addZoneBeacon(shopPos, 0x00f0ff);
 
-    // 3D маячок пользовательской метки
+    // Маячок метки игрока
     const pinGroup = new THREE.Group();
     const pinRing = new THREE.Mesh(new THREE.RingGeometry(3.8, 5.2, 24), new THREE.MeshBasicMaterial({ color: 0x00ff88, side: THREE.DoubleSide }));
     pinRing.rotation.x = -Math.PI / 2; pinRing.position.y = 0.25;
     const pinBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 36, 8), new THREE.MeshBasicMaterial({ color: 0x00ff88, transparent: true, opacity: 0.35 }));
     pinBeam.position.y = 18;
-    pinGroup.add(pinRing, pinBeam);
-    pinGroup.visible = false;
-    scene.add(pinGroup);
+    pinGroup.add(pinRing, pinBeam); pinGroup.visible = false; scene.add(pinGroup);
 
     const gunGroup = new THREE.Group();
     const gunBody = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.7), new THREE.MeshStandardMaterial({ color: 0x262934, metalness: 0.85, roughness: 0.22 }));
@@ -385,7 +426,7 @@
     gunGroup.add(gunBody, gunBarrel); gunGroup.position.set(0.32, -0.26, -0.55);
     camera.add(gunGroup); scene.add(camera);
 
-    const player = { x: 0, y: 2, z: 18, yaw: 0, targetYaw: 0, pitch: 0, targetPitch: 0, hp: 100, armor: 50, score: 1000, wanted: 0, wantedDecay: 0, weapon: 0, fireCd: 0, vehicle: null, heliSide: 1, neonBoost: false };
+    const player = { x: 0, y: 2.0, vy: 0, grounded: true, z: 18, yaw: 0, targetYaw: 0, pitch: 0, targetPitch: 0, hp: 100, armor: 50, score: 1000, wanted: 0, wantedDecay: 0, weapon: 0, fireCd: 0, vehicle: null, heliSide: 1, neonBoost: false };
     const mission = { stage: 0, targetPos: new THREE.Vector3(90, 0.2, -90), helisToKill: 2 };
     const markerRing = new THREE.Mesh(new THREE.RingGeometry(4.2, 5.5, 24), new THREE.MeshBasicMaterial({ color: 0xff2a85, side: THREE.DoubleSide }));
     markerRing.rotation.x = -Math.PI / 2; markerRing.position.set(mission.targetPos.x, 0.2, mission.targetPos.z); markerRing.visible = false;
@@ -393,25 +434,24 @@
 
     const cars = [], helicopters = [], npcs = [], bullets = [], explosions = [];
 
+    function collidesBuilding(x, z, radius = 1.2) {
+      for (const b of buildingColliders) {
+        if (Math.abs(x - b.x) < b.hw + radius && Math.abs(z - b.z) < b.hd + radius) return true;
+      }
+      return false;
+    }
+
     function syncUserPin3D() {
       if (!userPin) { pinGroup.visible = false; return; }
-      pinGroup.visible = true;
-      pinGroup.position.set(userPin.x, 0, userPin.z);
+      pinGroup.visible = true; pinGroup.position.set(userPin.x, 0, userPin.z);
     }
-
     function setUserPin(x, z) {
-      const clampedX = Math.max(-225, Math.min(225, x));
-      const clampedZ = Math.max(-225, Math.min(225, z));
-      userPin = { x: clampedX, z: clampedZ };
-      syncUserPin3D();
-      pushFeed('@gps: Метка поставлена');
+      userPin = { x: Math.max(-225, Math.min(225, x)), z: Math.max(-225, Math.min(225, z)) };
+      syncUserPin3D(); pushFeed('@gps: Метка поставлена');
     }
-
     function clearUserPin() {
       if (!userPin) return;
-      userPin = null;
-      syncUserPin3D();
-      pushFeed('@gps: Метка удалена');
+      userPin = null; syncUserPin3D(); pushFeed('@gps: Метка удалена');
     }
 
     function updateHud() {
@@ -424,12 +464,11 @@
       document.getElementById('score-text').textContent = player.score;
       document.getElementById('heli-count').textContent = helicopters.length;
     }
-
     function updateMissionUI() {
       const t = document.getElementById('mission-title'), x = document.getElementById('mission-text');
       markerRing.visible = mission.stage === 1;
       if (mission.stage === 0) { t.textContent = 'МИССИЯ: СВЯЗНОЙ'; x.textContent = 'Подойдите к NPC с маячком и нажмите E/F.'; }
-      else if (mission.stage === 1) { t.textContent = 'МИССИЯ: ТОЧКА'; x.textContent = 'Доберитесь до розового кольца на карте.'; }
+      else if (mission.stage === 1) { t.textContent = 'МИССИЯ: ТОЧКА'; x.textContent = 'Доберитесь до розового кольца.'; }
       else if (mission.stage === 2) { t.textContent = 'МИССИЯ: ЗАЧИСТКА'; x.textContent = `Сбейте вертолётов: ${mission.helisToKill}.`; }
       else if (mission.stage === 3) { t.textContent = 'МИССИЯ: ВОЗВРАТ'; x.textContent = 'Вернитесь к связному за $1500.'; }
       else { t.textContent = 'МИССИЯ ПРОЙДЕНА'; x.textContent = 'Казино Diamond и магазины открыты.'; }
@@ -441,7 +480,7 @@
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.55), new THREE.MeshStandardMaterial({ color: 0xf1c29b })); head.position.y = 2.18;
       const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), new THREE.MeshBasicMaterial({ color: 0xffbe0b })); beacon.position.y = 3.2;
       q.add(body, head, beacon); q.position.set(8, 0, 12); scene.add(q);
-      npcs.push({ group: q, isQuest: true, yaw: 0, walkT: 0 });
+      npcs.push({ group: q, isQuest: true });
     }
 
     function spawnCar(isPolice = false, pos = null) {
@@ -493,20 +532,30 @@
       return null;
     }
 
+    function jumpPlayer() {
+      if (!player.vehicle && player.grounded) {
+        player.vy = 9.5;
+        player.grounded = false;
+      }
+    }
+
     function handleInteract() {
       if (modalOpen) return;
       if (player.vehicle) {
         const v = player.vehicle; player.vehicle = null;
-        player.x = v.group.position.x + Math.cos(v.yaw) * 3.8; player.z = v.group.position.z - Math.sin(v.yaw) * 3.8;
-        player.y = 2; gunGroup.visible = true; document.getElementById('mode-text').textContent = 'Пешком';
+        const ex = v.group.position.x + Math.cos(v.yaw) * 4.2;
+        const ez = v.group.position.z - Math.sin(v.yaw) * 4.2;
+        if (!collidesBuilding(ex, ez, 1.0)) { player.x = ex; player.z = ez; }
+        player.y = 2.0; player.vy = 0; player.grounded = true;
+        gunGroup.visible = true; document.getElementById('mode-text').textContent = 'Пешком';
         return;
       }
-      if (Math.hypot(player.x - casinoPos.x, player.z - casinoPos.z) < 8.5) { setModal('modal-casino', true); return; }
+      if (Math.hypot(player.x - casinoPos.x, player.z - (casinoPos.z + 11.5)) < 8.5) { setModal('modal-casino', true); return; }
       if (Math.hypot(player.x - shopPos.x, player.z - shopPos.z) < 8.5) { setModal('modal-shop', true); return; }
       const npc = findNearestNpc();
       if (npc) {
-        if (mission.stage === 0) { mission.stage = 1; updateMissionUI(); document.getElementById('dialog-speaker').textContent = 'Связной'; document.getElementById('dialog-text').textContent = 'Езжай к розовому кольцу на карте. Рядом есть казино Diamond и магазин.'; setModal('modal-dialog', true); }
-        else if (mission.stage === 3) { mission.stage = 4; player.score += 1500; player.wanted = 0; updateMissionUI(); updateHud(); document.getElementById('dialog-speaker').textContent = 'Связной'; document.getElementById('dialog-text').textContent = 'Красава! Держи $1500, розыск снят.'; setModal('modal-dialog', true); }
+        if (mission.stage === 0) { mission.stage = 1; updateMissionUI(); document.getElementById('dialog-speaker').textContent = 'Связной'; document.getElementById('dialog-text').textContent = 'Езжай к розовому кольцу. В Diamond Casino есть слоты и рулетка.'; setModal('modal-dialog', true); }
+        else if (mission.stage === 3) { mission.stage = 4; player.score += 1500; player.wanted = 0; updateMissionUI(); updateHud(); document.getElementById('dialog-speaker').textContent = 'Связной'; document.getElementById('dialog-text').textContent = 'Отлично! Держи $1500, розыск снят.'; setModal('modal-dialog', true); }
         return;
       }
       const v = findNearestVehicle();
@@ -544,136 +593,71 @@
     }
 
     function spinSlots(bet) {
-      if (player.score < bet) { pushFeed('@casino: Недостаточно средств'); return; }
+      if (player.score < bet) { document.getElementById('casino-status').textContent = 'Недостаточно средств.'; return; }
       player.score -= bet;
       const syms = ['🍒', '💎', '7️⃣', '🍋'];
       const r = [syms[Math.floor(Math.random() * syms.length)], syms[Math.floor(Math.random() * syms.length)], syms[Math.floor(Math.random() * syms.length)]];
       document.getElementById('slot-display').textContent = r.join(' ');
-      if (r[0] === r[1] && r[1] === r[2]) { const win = bet * 6; player.score += win; pushFeed(`@casino: ДЖЕКПОТ +$${win}!`); }
-      else if (r[0] === r[1] || r[1] === r[2] || r[0] === r[2]) { const win = bet * 2; player.score += win; pushFeed(`@casino: Выигрыш +$${win}`); }
-      else pushFeed('@casino: Мимо, крути ещё');
+      if (r[0] === r[1] && r[1] === r[2]) { const win = bet * 6; player.score += win; document.getElementById('casino-status').textContent = `ДЖЕКПОТ +$${win}!`; }
+      else if (r[0] === r[1] || r[1] === r[2] || r[0] === r[2]) { const win = bet * 2; player.score += win; document.getElementById('casino-status').textContent = `Выигрыш +$${win}!`; }
+      else document.getElementById('casino-status').textContent = 'Мимо, крути ещё.';
       updateHud();
     }
 
-    // Отрисовка игрока со стрелкой направления взгляда
+    function betRoulette(choice) {
+      const bet = 200;
+      if (player.score < bet) { document.getElementById('casino-status').textContent = 'Недостаточно средств.'; return; }
+      player.score -= bet;
+      const num = Math.floor(Math.random() * 37);
+      const reds = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+      const color = num === 0 ? 'zero' : (reds.includes(num) ? 'red' : 'black');
+      let win = 0;
+      if (choice === 'zero' && color === 'zero') win = bet * 14;
+      else if (choice === color) win = bet * 2;
+      player.score += win;
+      document.getElementById('casino-status').textContent = win ? `Выпало ${num} (${color})! Выигрыш +$${win}` : `Выпало ${num} (${color}). Мимо.`;
+      updateHud();
+    }
+
+    // Карта
     function drawPlayerArrow(ctx, x, y, yaw, size, color) {
-      // В Three.js взгляд при yaw=0 направлен в -Z; на canvas вверх это -Y
-      const angle = -yaw;
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(angle);
-      // Луч взгляда
-      ctx.strokeStyle = 'rgba(0, 240, 255, 0.55)';
-      ctx.lineWidth = Math.max(1.2, size * 0.16);
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(0, -size * 2.2);
-      ctx.stroke();
-      // Стрелка
+      ctx.save(); ctx.translate(x, y); ctx.rotate(-yaw);
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.6)'; ctx.lineWidth = Math.max(1.2, size * 0.16);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -size * 2.2); ctx.stroke();
       ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.moveTo(0, -size * 1.45);
-      ctx.lineTo(size * 0.85, size * 0.65);
-      ctx.lineTo(0, size * 0.25);
-      ctx.lineTo(-size * 0.85, size * 0.65);
-      ctx.closePath();
-      ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0, -size * 1.45); ctx.lineTo(size * 0.85, size * 0.65); ctx.lineTo(0, size * 0.25); ctx.lineTo(-size * 0.85, size * 0.65); ctx.closePath(); ctx.fill();
       ctx.restore();
     }
-
     const WORLD_SPAN = 460;
-    function worldToMap(wx, wz, size) {
-      const sc = size / WORLD_SPAN;
-      return { mx: size / 2 + wx * sc, my: size / 2 + wz * sc };
-    }
-    function mapToWorld(mx, my, size) {
-      const sc = WORLD_SPAN / size;
-      return { x: (mx - size / 2) * sc, z: (my - size / 2) * sc };
-    }
+    function worldToMap(wx, wz, size) { const sc = size / WORLD_SPAN; return { mx: size / 2 + wx * sc, my: size / 2 + wz * sc }; }
+    function mapToWorld(mx, my, size) { const sc = WORLD_SPAN / size; return { x: (mx - size / 2) * sc, z: (my - size / 2) * sc }; }
 
     function renderMapCanvas(ctx, size, interactive) {
-      ctx.clearRect(0, 0, size, size);
-      ctx.fillStyle = '#0e091d';
-      ctx.fillRect(0, 0, size, size);
-
-      // Дороги
+      ctx.clearRect(0, 0, size, size); ctx.fillStyle = '#0e091d'; ctx.fillRect(0, 0, size, size);
       const sc = size / WORLD_SPAN;
       ctx.fillStyle = 'rgba(0, 240, 255, 0.2)';
-      for (const rc of roadCoords) {
-        const w = Math.max(2, 18 * sc);
-        ctx.fillRect(size / 2 + rc * sc - w / 2, 0, w, size);
-        ctx.fillRect(0, size / 2 + rc * sc - w / 2, size, w);
-      }
-
-      // Казино и магазин
-      const cPt = worldToMap(casinoPos.x, casinoPos.z, size);
-      ctx.fillStyle = '#ffbe0b';
-      ctx.fillRect(cPt.mx - 4, cPt.my - 4, 8, 8);
-      const sPt = worldToMap(shopPos.x, shopPos.z, size);
-      ctx.fillStyle = '#00f0ff';
-      ctx.fillRect(sPt.mx - 4, sPt.my - 4, 8, 8);
-
-      // Цель миссии
-      if (mission.stage === 1) {
-        const mPt = worldToMap(mission.targetPos.x, mission.targetPos.z, size);
-        ctx.strokeStyle = '#ff2a85'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(mPt.mx, mPt.my, interactive ? 9 : 6, 0, Math.PI * 2); ctx.stroke();
-      }
-
-      // Машины
-      for (const c of cars) {
-        const pt = worldToMap(c.group.position.x, c.group.position.z, size);
-        ctx.fillStyle = c.isPolice ? '#ff2a44' : '#72efdd';
-        ctx.fillRect(pt.mx - 2.5, pt.my - 2.5, 5, 5);
-      }
-
-      // Линия до активной цели (сначала метка игрока, иначе миссия)
+      for (const rc of roadCoords) { const w = Math.max(2, 18 * sc); ctx.fillRect(size / 2 + rc * sc - w / 2, 0, w, size); ctx.fillRect(0, size / 2 + rc * sc - w / 2, size, w); }
+      const cPt = worldToMap(casinoPos.x, casinoPos.z, size); ctx.fillStyle = '#ffbe0b'; ctx.fillRect(cPt.mx - 4, cPt.my - 4, 8, 8);
+      const sPt = worldToMap(shopPos.x, shopPos.z, size); ctx.fillStyle = '#00f0ff'; ctx.fillRect(sPt.mx - 4, sPt.my - 4, 8, 8);
+      if (mission.stage === 1) { const mPt = worldToMap(mission.targetPos.x, mission.targetPos.z, size); ctx.strokeStyle = '#ff2a85'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(mPt.mx, mPt.my, interactive ? 9 : 6, 0, Math.PI * 2); ctx.stroke(); }
+      for (const c of cars) { const pt = worldToMap(c.group.position.x, c.group.position.z, size); ctx.fillStyle = c.isPolice ? '#ff2a44' : '#72efdd'; ctx.fillRect(pt.mx - 2.5, pt.my - 2.5, 5, 5); }
       const pPt = worldToMap(player.x, player.z, size);
       const navTarget = userPin || (mission.stage === 1 ? mission.targetPos : null);
-      if (navTarget) {
-        const tPt = worldToMap(navTarget.x, navTarget.z, size);
-        ctx.save();
-        ctx.setLineDash([5, 4]);
-        ctx.strokeStyle = userPin ? '#00ff88' : '#ff2a85';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.moveTo(pPt.mx, pPt.my); ctx.lineTo(tPt.mx, tPt.my); ctx.stroke();
-        ctx.restore();
-      }
-
-      // Пользовательская метка
-      if (userPin) {
-        const uPt = worldToMap(userPin.x, userPin.z, size);
-        ctx.fillStyle = '#00ff88';
-        ctx.beginPath(); ctx.arc(uPt.mx, uPt.my, interactive ? 8 : 5, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#0b0716'; ctx.lineWidth = 2; ctx.stroke();
-      }
-
-      // Игрок со стрелкой взгляда
+      if (navTarget) { const tPt = worldToMap(navTarget.x, navTarget.z, size); ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = userPin ? '#00ff88' : '#ff2a85'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(pPt.mx, pPt.my); ctx.lineTo(tPt.mx, tPt.my); ctx.stroke(); ctx.restore(); }
+      if (userPin) { const uPt = worldToMap(userPin.x, userPin.z, size); ctx.fillStyle = '#00ff88'; ctx.beginPath(); ctx.arc(uPt.mx, uPt.my, interactive ? 8 : 5, 0, Math.PI * 2); ctx.fill(); }
       drawPlayerArrow(ctx, pPt.mx, pPt.my, player.yaw, interactive ? 11 : 6.5, '#ffffff');
     }
-
     const mini = document.getElementById('minimap'), mctx = mini.getContext('2d');
     const full = document.getElementById('fullmap'), fctx = full.getContext('2d');
     function drawMinimap() { renderMapCanvas(mctx, mini.width, false); }
     function drawFullmap() { renderMapCanvas(fctx, full.width, true); }
 
-    // Клик / тап по полноэкранной карте: поставить или удалить метку
     full.addEventListener('pointerdown', e => {
       const rect = full.getBoundingClientRect();
-      const mx = (e.clientX - rect.left) * (full.width / rect.width);
-      const my = (e.clientY - rect.top) * (full.height / rect.height);
+      const mx = (e.clientX - rect.left) * (full.width / rect.width), my = (e.clientY - rect.top) * (full.height / rect.height);
       const w = mapToWorld(mx, my, full.width);
-
-      if (userPin) {
-        const uPt = worldToMap(userPin.x, userPin.z, full.width);
-        if (Math.hypot(mx - uPt.mx, my - uPt.my) <= 18) {
-          clearUserPin();
-          drawFullmap();
-          return;
-        }
-      }
-      setUserPin(w.x, w.z);
-      drawFullmap();
+      if (userPin) { const uPt = worldToMap(userPin.x, userPin.z, full.width); if (Math.hypot(mx - uPt.mx, my - uPt.my) <= 18) { clearUserPin(); drawFullmap(); return; } }
+      setUserPin(w.x, w.z); drawFullmap();
     });
 
     // Управление
@@ -683,7 +667,7 @@
       keys[e.code] = true;
       if (e.code === 'KeyM') setMapOpen(!mapOpen);
       if (e.code === 'Escape' && mapOpen) setMapOpen(false);
-      if (e.code === 'Space') isFiring = true;
+      if (e.code === 'Space') { if (player.vehicle?.type === 'heli') isFiring = true; else { jumpPlayer(); isFiring = true; } }
       if (e.code === 'KeyQ' || e.code === 'KeyR') heliLift = 1;
       if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') heliLift = -1;
       if (e.code === 'KeyE' || e.code === 'KeyF') handleInteract();
@@ -697,29 +681,19 @@
     let lookTouchId = null, lastX = 0, lastY = 0;
     canvas.addEventListener('touchstart', e => {
       if (modalOpen) return;
-      for (const t of e.changedTouches) {
-        if (t.clientX > window.innerWidth * 0.32 && lookTouchId === null) {
-          lookTouchId = t.identifier; lastX = t.clientX; lastY = t.clientY;
-        }
-      }
+      for (const t of e.changedTouches) if (t.clientX > window.innerWidth * 0.32 && lookTouchId === null) { lookTouchId = t.identifier; lastX = t.clientX; lastY = t.clientY; }
     }, { passive: true });
     canvas.addEventListener('touchmove', e => {
-      for (const t of e.changedTouches) {
-        if (t.identifier === lookTouchId) {
-          const dx = t.clientX - lastX, dy = t.clientY - lastY;
-          lastX = t.clientX; lastY = t.clientY;
-          player.targetYaw -= dx * 0.006 * settings.sens;
-          player.targetPitch = Math.max(-1.05, Math.min(1.05, player.targetPitch - dy * 0.005 * settings.sens));
-        }
+      for (const t of e.changedTouches) if (t.identifier === lookTouchId) {
+        const dx = t.clientX - lastX, dy = t.clientY - lastY; lastX = t.clientX; lastY = t.clientY;
+        player.targetYaw -= dx * 0.006 * settings.sens;
+        player.targetPitch = Math.max(-1.05, Math.min(1.05, player.targetPitch - dy * 0.005 * settings.sens));
       }
     }, { passive: true });
     canvas.addEventListener('touchend', e => { for (const t of e.changedTouches) if (t.identifier === lookTouchId) lookTouchId = null; });
 
     let mouseDrag = false, lastMX = 0, lastMY = 0;
-    canvas.addEventListener('mousedown', e => {
-      if (!gameStarted || modalOpen) return;
-      mouseDrag = true; lastMX = e.clientX; lastMY = e.clientY; isFiring = true;
-    });
+    canvas.addEventListener('mousedown', e => { if (!gameStarted || modalOpen) return; mouseDrag = true; lastMX = e.clientX; lastMY = e.clientY; isFiring = true; });
     window.addEventListener('mouseup', () => { mouseDrag = false; isFiring = false; });
     window.addEventListener('mousemove', e => {
       if (!mouseDrag || modalOpen) return;
@@ -748,6 +722,8 @@
     fireBtn.addEventListener('mousedown', () => isFiring = true);
     fireBtn.addEventListener('mouseup', () => isFiring = false);
 
+    document.getElementById('btn-fullscreen').addEventListener('click', toggleFullscreen);
+    document.getElementById('btn-jump').addEventListener('click', jumpPlayer);
     mini.addEventListener('click', () => setMapOpen(true));
     document.getElementById('btn-open-map').addEventListener('click', () => setMapOpen(true));
     document.getElementById('btn-close-map').addEventListener('click', () => setMapOpen(false));
@@ -758,14 +734,16 @@
       settings.sens = Number(document.getElementById('sens-range').value);
       settings.gfx = document.getElementById('gfx-select').value;
       settings.radioVol = Number(document.getElementById('vol-range').value);
-      applyGraphicsPreset();
-      setModal('modal-settings', false);
+      applyGraphicsPreset(); setModal('modal-settings', false);
     });
     document.getElementById('sens-range').addEventListener('input', e => document.getElementById('sens-val').textContent = Number(e.target.value).toFixed(1));
     document.getElementById('vol-range').addEventListener('input', e => document.getElementById('vol-val').textContent = Math.round(e.target.value * 100) + '%');
 
     document.getElementById('spin-100').addEventListener('click', () => spinSlots(100));
     document.getElementById('spin-500').addEventListener('click', () => spinSlots(500));
+    document.getElementById('bet-red').addEventListener('click', () => betRoulette('red'));
+    document.getElementById('bet-black').addEventListener('click', () => betRoulette('black'));
+    document.getElementById('bet-zero').addEventListener('click', () => betRoulette('zero'));
     document.getElementById('close-casino').addEventListener('click', () => setModal('modal-casino', false));
     document.getElementById('close-dialog').addEventListener('click', () => setModal('modal-dialog', false));
     document.getElementById('close-shop').addEventListener('click', () => setModal('modal-shop', false));
@@ -788,6 +766,7 @@
     document.getElementById('btn-start').addEventListener('click', () => {
       document.getElementById('overlay').style.display = 'none';
       gameStarted = true;
+      toggleFullscreen();
       if (cars.length === 0) {
         spawnNpcs();
         for (let i = 0; i < 10; i++) spawnCar(false);
@@ -806,11 +785,8 @@
       player.yaw += (player.targetYaw - player.yaw) * Math.min(1, dt * 16);
       player.pitch += (player.targetPitch - player.pitch) * Math.min(1, dt * 16);
 
-      // Автоснятие пользовательской метки при подходе
       if (userPin && Math.hypot(player.x - userPin.x, player.z - userPin.z) < 10) {
-        userPin = null;
-        syncUserPin3D();
-        pushFeed('@gps: Вы прибыли на место');
+        userPin = null; syncUserPin3D(); pushFeed('@gps: Вы прибыли на место');
       }
 
       if (player.wanted > 0) {
@@ -827,8 +803,7 @@
 
       if (mission.stage === 1 && Math.hypot(player.x - mission.targetPos.x, player.z - mission.targetPos.z) < 10) {
         mission.stage = 2; player.wanted = Math.min(5, player.wanted + 3); updateMissionUI(); updateHud();
-        spawnHelicopter(true); spawnHelicopter(true);
-        pushFeed('@dispatch: Тревога! Сбейте 2 вертолёта');
+        spawnHelicopter(true); spawnHelicopter(true); pushFeed('@dispatch: Тревога! Сбейте 2 вертолёта');
       }
 
       const moveF = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0) - joyVec.y;
@@ -839,14 +814,19 @@
           const sp = 14.5 * dt;
           const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw), rx = Math.cos(player.yaw), rz = -Math.sin(player.yaw);
           const nx = player.x + (fx * moveF + rx * moveR) * sp, nz = player.z + (fz * moveF + rz * moveR) * sp;
-          let blocked = false;
-          for (const b of buildingColliders) if (Math.abs(nx - b.x) < b.hw && Math.abs(nz - b.z) < b.hd) { blocked = true; break; }
-          if (!blocked && Math.abs(nx) < 225 && Math.abs(nz) < 225) { player.x = nx; player.z = nz; }
+          if (!collidesBuilding(nx, player.z, 1.1) && Math.abs(nx) < 225) player.x = nx;
+          if (!collidesBuilding(player.x, nz, 1.1) && Math.abs(nz) < 225) player.z = nz;
+
+          // Гравитация и прыжок
+          player.vy -= 24 * dt;
+          player.y += player.vy * dt;
+          if (player.y <= 2.0) { player.y = 2.0; player.vy = 0; player.grounded = true; }
+
           camera.position.set(player.x, player.y, player.z);
           camera.rotation.order = 'YXZ'; camera.rotation.y = player.yaw; camera.rotation.x = player.pitch;
 
           const pr = document.getElementById('prompt');
-          if (Math.hypot(player.x - casinoPos.x, player.z - casinoPos.z) < 8.5) { pr.textContent = 'E/F: Diamond Casino'; pr.style.display = 'block'; }
+          if (Math.hypot(player.x - casinoPos.x, player.z - (casinoPos.z + 11.5)) < 8.5) { pr.textContent = 'E/F: Diamond Casino'; pr.style.display = 'block'; }
           else if (Math.hypot(player.x - shopPos.x, player.z - shopPos.z) < 8.5) { pr.textContent = 'E/F: Магазин'; pr.style.display = 'block'; }
           else if (findNearestNpc()) { pr.textContent = 'E/F: Диалог со связным'; pr.style.display = 'block'; }
           else if (findNearestVehicle()) { pr.textContent = 'E/F: Сесть в транспорт'; pr.style.display = 'block'; }
@@ -856,7 +836,10 @@
           c.speed = (c.speed || 0) + moveF * 38 * dt; c.speed *= 0.96;
           c.yaw -= moveR * 2.2 * dt * Math.sign(c.speed || moveF);
           c.group.rotation.y = c.yaw;
-          c.group.position.x += Math.sin(c.yaw) * c.speed * dt; c.group.position.z += Math.cos(c.yaw) * c.speed * dt;
+          const nx = c.group.position.x + Math.sin(c.yaw) * c.speed * dt;
+          const nz = c.group.position.z + Math.cos(c.yaw) * c.speed * dt;
+          if (collidesBuilding(nx, nz, 1.8)) { c.speed = -c.speed * 0.35; }
+          else { c.group.position.x = nx; c.group.position.z = nz; }
           player.x = c.group.position.x; player.z = c.group.position.z;
           camera.position.set(c.group.position.x - Math.sin(c.yaw) * 7.5, c.group.position.y + 4.3, c.group.position.z - Math.cos(c.yaw) * 7.5);
           camera.lookAt(c.group.position.x + Math.sin(c.yaw) * 6, c.group.position.y + 1.5, c.group.position.z + Math.cos(c.yaw) * 6);
@@ -882,7 +865,11 @@
         if (c.isPolice && wantedLvl >= 1) {
           const dx = player.x - c.group.position.x, dz = player.z - c.group.position.z;
           c.yaw = Math.atan2(dx, dz); c.group.rotation.y = c.yaw;
-          if (Math.hypot(dx, dz) > 12) { c.group.position.x += Math.sin(c.yaw) * 16 * dt; c.group.position.z += Math.cos(c.yaw) * 16 * dt; }
+          if (Math.hypot(dx, dz) > 12) {
+            const nx = c.group.position.x + Math.sin(c.yaw) * 16 * dt;
+            const nz = c.group.position.z + Math.cos(c.yaw) * 16 * dt;
+            if (!collidesBuilding(nx, nz, 1.6)) { c.group.position.x = nx; c.group.position.z = nz; }
+          }
           c.fireTimer -= dt;
           if (c.fireTimer <= 0 && Math.hypot(dx, dz) < 58) {
             c.fireTimer = 1.8;
@@ -892,8 +879,10 @@
             bullets.push({ mesh: b, vel: dir.multiplyScalar(42), life: 2.2, fromEnemy: true, dmg: 6 });
           }
         } else {
-          c.group.position.x += Math.sin(c.yaw) * 13 * dt; c.group.position.z += Math.cos(c.yaw) * 13 * dt;
-          if (Math.abs(c.group.position.x) > 220 || Math.abs(c.group.position.z) > 220) c.yaw += Math.PI;
+          const nx = c.group.position.x + Math.sin(c.yaw) * 13 * dt;
+          const nz = c.group.position.z + Math.cos(c.yaw) * 13 * dt;
+          if (collidesBuilding(nx, nz, 1.6) || Math.abs(nx) > 220 || Math.abs(nz) > 220) c.yaw += Math.PI / 2;
+          else { c.group.position.x = nx; c.group.position.z = nz; }
           c.group.rotation.y = c.yaw;
         }
       }
@@ -919,8 +908,8 @@
 
       for (let i = bullets.length - 1; i >= 0; i--) {
         const b = bullets[i]; b.mesh.position.addScaledVector(b.vel, dt); b.life -= dt;
-        let hit = false;
-        if (!b.fromEnemy) {
+        let hit = collidesBuilding(b.mesh.position.x, b.mesh.position.z, -0.8);
+        if (!hit && !b.fromEnemy) {
           for (let j = helicopters.length - 1; j >= 0; j--) {
             const h = helicopters[j]; if (player.vehicle === h) continue;
             if (b.mesh.position.distanceTo(h.group.position) < 4.5) {
@@ -942,7 +931,7 @@
               break;
             }
           }
-        } else if (b.mesh.position.distanceTo(camera.position) < 2.2) {
+        } else if (!hit && b.mesh.position.distanceTo(camera.position) < 2.2) {
           hit = true;
           let dmg = b.dmg;
           if (player.armor > 0) { const abs = Math.min(player.armor, dmg * 0.7); player.armor -= abs; dmg -= abs; }
