@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Baku Vice 3D: Caspian Casino & MP</title>
+  <title>Baku Vice 3D: All-in-One</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
@@ -11,18 +11,15 @@
     html, body { width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; background: #090c16; font-family: system-ui, -apple-system, sans-serif; color: #fff; }
     #game-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
-    /* Безопасный отступ под шапку Telegram (три точки / вниз / закрыть) */
     #hud {
       position: fixed; inset: 0; pointer-events: none;
       display: flex; flex-direction: column; justify-content: space-between;
-      padding: calc(env(safe-area-inset-top, 0px) + 56px) 10px calc(env(safe-area-inset-bottom, 0px) + 10px);
+      padding: calc(env(safe-area-inset-top, 0px) + 64px) 10px calc(env(safe-area-inset-bottom, 0px) + 10px);
       z-index: 10;
     }
-
     .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .panel { background: rgba(9, 12, 24, 0.84); border: 1px solid rgba(0, 240, 255, 0.35); border-radius: 12px; padding: 8px 11px; backdrop-filter: blur(6px); }
     .city-badge { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 14px; color: #ffbe0b; margin-bottom: 4px; }
-    .city-badge span.dog { font-size: 18px; }
     .stats { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 700; }
     .bars { display: flex; gap: 6px; margin-top: 2px; }
     .bar { width: 72px; height: 7px; background: #1e2538; border-radius: 4px; overflow: hidden; }
@@ -35,7 +32,6 @@
     .mission-text { font-size: 11px; color: #e8efff; line-height: 1.25; }
     .feed-pill { font-size: 10.5px; color: #d8f8ff; background: rgba(0, 240, 255, 0.14); border: 1px solid rgba(0, 240, 255, 0.45); border-radius: 999px; padding: 3px 10px; max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Выдвижное меню внизу (не мешает шапке Telegram) */
     #quick-menu {
       position: fixed; right: 10px; bottom: 196px;
       display: none; flex-direction: column; gap: 6px;
@@ -95,7 +91,7 @@
   <div id="hud">
     <div class="top-bar">
       <div class="panel stats">
-        <div class="city-badge"><span class="dog">🐕</span> БАКУ</div>
+        <div class="city-badge"><span>🐕</span> БАКУ</div>
         <div>HP <span id="hp-text">100</span> | Броня <span id="ar-text">50</span></div>
         <div class="bars">
           <div class="bar"><div class="hp-fill" id="hp-fill"></div></div>
@@ -107,9 +103,9 @@
       <div class="right-stack">
         <div class="panel mission-box">
           <div class="mission-title" id="mission-title">БАКУ: НАБЕРЕЖНАЯ</div>
-          <div class="mission-text" id="mission-text">Кнопки в меню ☰ внизу, чтобы не мешал Telegram.</div>
+          <div class="mission-text" id="mission-text">Откройте ☰ для полного экрана, карты, MP и радио.</div>
         </div>
-        <div class="feed-pill" id="feed-pill">@baku_dog: Собачка Баку на месте</div>
+        <div class="feed-pill" id="feed-pill">@baku_dog: Готово к запуску</div>
       </div>
     </div>
 
@@ -133,7 +129,6 @@
     </div>
   </div>
 
-  <!-- Выдвижное меню действий -->
   <div id="quick-menu">
     <button class="menu-btn fs" id="menu-fs">⛶ FULLSCREEN</button>
     <button class="menu-btn" id="menu-map">🗺 Карта и метки</button>
@@ -155,7 +150,7 @@
 
   <div class="modal" id="modal-mp">
     <h3>Мультиплеер (WebSocket)</h3>
-    <p>Введите адрес WebSocket-сервера (<code>wss://...</code>). Без него работает локальный режим.</p>
+    <p>Укажите адрес WebSocket-сервера (<code>wss://...</code>). Без него работает локальный режим.</p>
     <div class="modal-row"><input type="text" id="mp-url" placeholder="wss://your-mp-server.example/ws" /></div>
     <div class="modal-row">
       <button class="m-btn sec" id="mp-connect">Подключить</button>
@@ -218,7 +213,7 @@
 
   <div id="overlay">
     <h1>🐕 БАКУ VICE 3D</h1>
-    <p>Верхняя панель освобождена от кнопок, меню перенесено вниз в ☰. Каспий, горы, грязь, мусорные баки, казино с покером и мультиплеер.</p>
+    <p>Единый index.html с Telegram WebApp SDK и Three.js. Готово для хостинга по одной ссылке.</p>
     <button id="btn-start">ИГРАТЬ</button>
   </div>
 
@@ -256,7 +251,6 @@
     function setMapOpen(show) { closeQuickMenu(); mapOpen = show; document.getElementById('map-screen').style.display = show ? 'flex' : 'none'; refreshLock(); if (show) renderMap(fctx, full.width, true); }
     function pushFeed(msg) { document.getElementById('feed-pill').textContent = msg; }
 
-    // Радио
     const radioTracks = ['Synth', 'Trap', 'Off'];
     let radioIdx = 0, audioCtx = null, radioTimer = null, stepIdx = 0;
     const patterns = { Synth: [110,110,146.83,164.81,130.81,130.81,196,164.81], Trap: [73.42,0,73.42,87.31,0,98,73.42,110] };
