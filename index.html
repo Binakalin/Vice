@@ -3,26 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Vice 3D: Heli Strike + Radio & Radar</title>
+  <title>Vice 3D: Mission & City</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; touch-action: none; }
-    body, html { width: 100%; height: 100%; overflow: hidden; background: #0d0718; font-family: system-ui, -apple-system, sans-serif; color: #fff; }
+    body, html { width: 100%; height: 100%; overflow: hidden; background: #0c0718; font-family: system-ui, -apple-system, sans-serif; color: #fff; }
     #game-canvas { display: block; width: 100%; height: 100%; }
 
     #hud { position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 12px; z-index: 10; }
     .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .panel { background: rgba(13, 7, 24, 0.78); border: 1px solid rgba(0, 255, 255, 0.35); border-radius: 10px; padding: 8px 12px; backdrop-filter: blur(4px); }
-    .stats { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; }
-    .wanted { color: #ffbe0b; letter-spacing: 2px; font-size: 15px; }
+    .panel { background: rgba(12, 7, 24, 0.8); border: 1px solid rgba(0, 240, 255, 0.35); border-radius: 10px; padding: 8px 12px; backdrop-filter: blur(4px); }
+    .stats { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; font-weight: 700; }
+    .wanted { color: #ffbe0b; letter-spacing: 2px; font-size: 14px; }
+    .mission-box { max-width: 240px; text-align: right; }
+    .mission-title { color: #00f0ff; font-size: 12px; font-weight: 800; margin-bottom: 2px; }
+    .mission-text { color: #f2e9ff; font-size: 11.5px; line-height: 1.3; }
     .hp-bar { width: 135px; height: 8px; background: #2a183b; border-radius: 4px; overflow: hidden; }
     .hp-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #ff2a85, #00f0ff); transition: width 0.1s; }
-    .controls-top { display: flex; gap: 6px; pointer-events: auto; flex-wrap: wrap; justify-content: flex-end; }
+    .controls-top { display: flex; gap: 6px; pointer-events: auto; flex-wrap: wrap; justify-content: flex-end; margin-top: 6px; }
     .btn-small { background: rgba(255, 42, 133, 0.25); border: 1px solid #ff2a85; color: #fff; padding: 6px 9px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; }
     .btn-small:active { background: #ff2a85; }
 
-    #prompt { position: fixed; left: 50%; bottom: 165px; transform: translateX(-50%); background: rgba(13, 7, 24, 0.88); border: 1px solid #00f0ff; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; display: none; z-index: 12; }
+    #prompt { position: fixed; left: 50%; bottom: 175px; transform: translateX(-50%); background: rgba(12, 7, 24, 0.9); border: 1px solid #00f0ff; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; display: none; z-index: 12; }
+    #dialog-box { position: fixed; left: 50%; top: 18%; transform: translateX(-50%); width: min(90vw, 420px); background: rgba(14, 8, 28, 0.95); border: 1.5px solid #ff2a85; border-radius: 12px; padding: 14px; display: none; z-index: 18; box-shadow: 0 0 24px rgba(255, 42, 133, 0.35); }
+    #dialog-box h3 { color: #00f0ff; font-size: 15px; margin-bottom: 6px; }
+    #dialog-box p { font-size: 13px; color: #efe8ff; line-height: 1.4; margin-bottom: 10px; }
+    #dialog-close { background: #00f0ff; color: #0c0718; border: none; border-radius: 8px; padding: 7px 14px; font-weight: 800; font-size: 12px; cursor: pointer; }
 
     #crosshair { position: fixed; left: 50%; top: 50%; width: 20px; height: 20px; transform: translate(-50%, -50%); pointer-events: none; z-index: 5; }
     #crosshair::before, #crosshair::after { content: ''; position: absolute; background: #00f0ff; box-shadow: 0 0 6px #00f0ff; }
@@ -31,17 +38,17 @@
 
     .bottom-bar { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 6px; }
     .left-cluster { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
-    #minimap { width: 116px; height: 116px; border-radius: 12px; background: rgba(10, 6, 20, 0.85); border: 1px solid rgba(0, 240, 255, 0.5); box-shadow: 0 0 12px rgba(0, 240, 255, 0.18); }
+    #minimap { width: 122px; height: 122px; border-radius: 12px; background: rgba(10, 6, 20, 0.88); border: 1px solid rgba(0, 240, 255, 0.5); }
     #joystick-zone { width: 120px; height: 120px; border-radius: 50%; background: rgba(255, 255, 255, 0.08); border: 2px solid rgba(0, 240, 255, 0.35); position: relative; pointer-events: auto; }
     #joystick-knob { width: 48px; height: 48px; border-radius: 50%; background: rgba(0, 240, 255, 0.65); position: absolute; left: 34px; top: 34px; box-shadow: 0 0 12px #00f0ff; }
     .action-btns { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: auto; }
     .row-btns { display: flex; gap: 6px; }
-    .w-btn { background: rgba(13, 7, 24, 0.85); border: 1px solid #00f0ff; color: #00f0ff; padding: 6px 9px; border-radius: 8px; font-size: 11px; font-weight: 700; }
+    .w-btn { background: rgba(13, 7, 24, 0.88); border: 1px solid #00f0ff; color: #00f0ff; padding: 6px 9px; border-radius: 8px; font-size: 11px; font-weight: 700; }
     .w-btn.active { background: #00f0ff; color: #0d0718; }
-    #btn-fire { width: 78px; height: 78px; border-radius: 50%; background: rgba(255, 42, 133, 0.45); border: 3px solid #ff2a85; color: #fff; font-weight: 900; font-size: 13px; box-shadow: 0 0 18px rgba(255, 42, 133, 0.6); }
+    #btn-fire { width: 78px; height: 78px; border-radius: 50%; background: rgba(255, 42, 133, 0.45); border: 3px solid #ff2a85; color: #fff; font-weight: 900; font-size: 13px; }
     #btn-fire:active { background: #ff2a85; transform: scale(0.95); }
 
-    #overlay { position: fixed; inset: 0; background: rgba(10, 5, 20, 0.88); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 20; text-align: center; padding: 20px; }
+    #overlay { position: fixed; inset: 0; background: rgba(10, 5, 20, 0.9); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 25; text-align: center; padding: 20px; }
     #overlay h1 { font-size: 30px; color: #00f0ff; text-shadow: 0 0 15px #ff2a85; margin-bottom: 10px; }
     #overlay p { font-size: 13px; color: #d8c8ff; margin-bottom: 20px; max-width: 360px; line-height: 1.45; }
     #btn-start { background: linear-gradient(90deg, #ff2a85, #00f0ff); border: none; color: #fff; font-size: 18px; font-weight: 900; padding: 14px 36px; border-radius: 12px; cursor: pointer; }
@@ -50,32 +57,44 @@
 <body>
   <canvas id="game-canvas"></canvas>
   <div id="crosshair"></div>
-  <div id="prompt">Нажмите E / F или «Сесть»</div>
+  <div id="prompt">E / F: взаимодействие</div>
+
+  <div id="dialog-box">
+    <h3 id="dialog-speaker">Информатор</h3>
+    <p id="dialog-text">...</p>
+    <button id="dialog-close">Понятно</button>
+  </div>
 
   <div id="hud">
     <div class="top-bar">
       <div class="panel stats">
         <div class="wanted" id="wanted-stars">☆☆☆☆☆</div>
-        <div>HP: <span id="hp-text">100</span> | Режим: <span id="mode-text">Пешком</span></div>
+        <div>HP: <span id="hp-text">100</span> | <span id="mode-text">Пешком</span></div>
         <div class="hp-bar"><div class="hp-fill" id="hp-fill"></div></div>
         <div>💰 $<span id="score-text">0</span> | 🚁 <span id="heli-count">0</span></div>
       </div>
-      <div class="controls-top">
-        <button class="btn-small" id="btn-radio">📻 Synth</button>
-        <button class="btn-small" id="btn-spawn-car">🚗 +Авто</button>
-        <button class="btn-small" id="btn-spawn-heli">🚁 +Вертолёт</button>
-        <button class="btn-small" id="btn-restart">↻</button>
+      <div>
+        <div class="panel mission-box">
+          <div class="mission-title" id="mission-title">МИССИЯ: СВЯЗНОЙ</div>
+          <div class="mission-text" id="mission-text">Подойдите к NPC с маячком и нажмите E / F.</div>
+        </div>
+        <div class="controls-top">
+          <button class="btn-small" id="btn-radio">📻 Synth</button>
+          <button class="btn-small" id="btn-spawn-car">🚗 +Авто</button>
+          <button class="btn-small" id="btn-spawn-heli">🚁 +Вертолёт</button>
+          <button class="btn-small" id="btn-restart">↻</button>
+        </div>
       </div>
     </div>
 
     <div class="bottom-bar">
       <div class="left-cluster">
-        <canvas id="minimap" width="116" height="116"></canvas>
+        <canvas id="minimap" width="122" height="122"></canvas>
         <div id="joystick-zone"><div id="joystick-knob"></div></div>
       </div>
       <div class="action-btns">
         <div class="row-btns">
-          <button class="w-btn" id="btn-enter">Сесть/Выйти</button>
+          <button class="w-btn" id="btn-enter">E/F Действие</button>
           <button class="w-btn" id="btn-up">▲</button>
           <button class="w-btn" id="btn-down">▼</button>
         </div>
@@ -89,8 +108,8 @@
   </div>
 
   <div id="overlay">
-    <h1>VICE 3D: FINAL</h1>
-    <p>ПК: WASD ход/езда, E/F сесть/выйти, Space/Shift высота вертолёта, мышь обзор/огонь.<br>Телефон: джойстик, свайп обзор, мини-карта, радио, Сесть/Выйти, ▲/▼ и ОГОНЬ.</p>
+    <h1>VICE 3D: CITY</h1>
+    <p>Расширенный город, текстуры, фонари, NPC с диалогами, сюжетная миссия, угон авто и вертолётов, розыск и радио.</p>
     <button id="btn-start">ИГРАТЬ</button>
   </div>
 
@@ -100,34 +119,13 @@
       Telegram.WebApp.expand();
     }
 
-    // Радио на Web Audio API (без внешних файлов)
+    // Радио (Web Audio API)
     const radioTracks = ['Synth', 'Trap', 'Off'];
     let radioIdx = 0, audioCtx = null, radioTimer = null, stepIdx = 0;
     const patterns = {
       Synth: [110, 110, 146.83, 164.81, 130.81, 130.81, 196, 164.81],
       Trap: [73.42, 0, 73.42, 87.31, 0, 98, 73.42, 110]
     };
-
-    function playRadioStep() {
-      const mode = radioTracks[radioIdx];
-      if (mode === 'Off' || !audioCtx) return;
-      const notes = patterns[mode];
-      const freq = notes[stepIdx % notes.length];
-      stepIdx++;
-      if (freq > 0) {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = mode === 'Synth' ? 'sawtooth' : 'triangle';
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.23);
-      }
-    }
-
     function cycleRadio() {
       radioIdx = (radioIdx + 1) % radioTracks.length;
       const mode = radioTracks[radioIdx];
@@ -139,54 +137,104 @@
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
       clearInterval(radioTimer);
       if (mode !== 'Off') {
-        radioTimer = setInterval(playRadioStep, mode === 'Synth' ? 240 : 290);
+        radioTimer = setInterval(() => {
+          if (!audioCtx || radioTracks[radioIdx] === 'Off') return;
+          const notes = patterns[radioTracks[radioIdx]];
+          const freq = notes[stepIdx++ % notes.length];
+          if (!freq) return;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = radioTracks[radioIdx] === 'Synth' ? 'sawtooth' : 'triangle';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(); osc.stop(audioCtx.currentTime + 0.21);
+        }, mode === 'Synth' ? 240 : 290);
       }
     }
 
-    function createAsphaltTexture() {
+    // Реалистичные процедурные текстуры + bump карты
+    function createAsphaltTextures() {
       const c = document.createElement('canvas'); c.width = 512; c.height = 512;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = '#1d1d24'; ctx.fillRect(0, 0, 512, 512);
-      for (let i = 0; i < 4000; i++) {
-        const v = 25 + Math.random() * 25;
-        ctx.fillStyle = `rgb(${v},${v},${v+5})`;
-        ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+      ctx.fillStyle = '#1b1c22'; ctx.fillRect(0, 0, 512, 512);
+      const b = document.createElement('canvas'); b.width = 512; b.height = 512;
+      const bctx = b.getContext('2d');
+      bctx.fillStyle = '#777'; bctx.fillRect(0, 0, 512, 512);
+
+      for (let i = 0; i < 12000; i++) {
+        const x = Math.random() * 512, y = Math.random() * 512;
+        const v = 22 + Math.random() * 34;
+        ctx.fillStyle = `rgb(${v},${v},${v+4})`;
+        ctx.fillRect(x, y, 2, 2);
+        const bv = Math.floor(80 + Math.random() * 140);
+        bctx.fillStyle = `rgb(${bv},${bv},${bv})`;
+        bctx.fillRect(x, y, 2, 2);
       }
-      ctx.fillStyle = '#e6c229';
-      for (let y = 0; y < 512; y += 64) ctx.fillRect(252, y, 8, 36);
-      const t = new THREE.CanvasTexture(c);
-      t.wrapS = t.wrapT = THREE.RepeatWrapping;
-      return t;
+      // Бордюры и разметка
+      ctx.fillStyle = '#6c6a78'; ctx.fillRect(0, 0, 18, 512); ctx.fillRect(494, 0, 18, 512);
+      ctx.fillStyle = '#e7c547';
+      for (let y = 10; y < 512; y += 64) ctx.fillRect(251, y, 10, 38);
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      for (let y = 0; y < 512; y += 80) { ctx.fillRect(130, y, 6, 40); ctx.fillRect(376, y, 6, 40); }
+
+      const map = new THREE.CanvasTexture(c); map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      const bumpMap = new THREE.CanvasTexture(b); bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+      return { map, bumpMap };
+    }
+
+    function createSidewalkTextures() {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#3a324a'; ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 6000; i++) {
+        const v = 45 + Math.random() * 35;
+        ctx.fillStyle = `rgba(${v+12},${v},${v+24},0.35)`;
+        ctx.fillRect(Math.random() * 512, Math.random() * 512, 3, 3);
+      }
+      ctx.strokeStyle = '#1d1729'; ctx.lineWidth = 4;
+      for (let i = 0; i <= 512; i += 64) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
+      }
+      const map = new THREE.CanvasTexture(c);
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.repeat.set(28, 28);
+      return map;
     }
 
     function createBuildingTexture(neonColor) {
-      const c = document.createElement('canvas'); c.width = 256; c.height = 512;
+      const c = document.createElement('canvas'); c.width = 512; c.height = 1024;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = '#120a24'; ctx.fillRect(0, 0, 256, 512);
-      for (let y = 20; y < 490; y += 36) {
-        for (let x = 18; x < 238; x += 38) {
-          const lit = Math.random() > 0.32;
-          ctx.fillStyle = lit ? (Math.random() > 0.7 ? neonColor : '#ffe9a8') : '#1f1538';
-          ctx.fillRect(x, y, 22, 20);
+      const grad = ctx.createLinearGradient(0, 0, 0, 1024);
+      grad.addColorStop(0, '#18102c'); grad.addColorStop(1, '#0c0718');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, 512, 1024);
+
+      for (let y = 26; y < 990; y += 52) {
+        ctx.fillStyle = '#24183d'; ctx.fillRect(0, y + 36, 512, 8);
+        for (let x = 24; x < 480; x += 60) {
+          const r = Math.random();
+          ctx.fillStyle = r > 0.65 ? '#ffe7a3' : r > 0.45 ? neonColor : r > 0.25 ? '#2b2446' : '#0f0b1d';
+          ctx.fillRect(x, y, 38, 28);
+          ctx.fillStyle = 'rgba(255,255,255,0.14)';
+          ctx.fillRect(x, y, 12, 28);
         }
       }
-      ctx.strokeStyle = neonColor; ctx.lineWidth = 6;
-      ctx.strokeRect(3, 3, 250, 506);
+      ctx.strokeStyle = neonColor; ctx.lineWidth = 10;
+      ctx.strokeRect(5, 5, 502, 1014);
       return new THREE.CanvasTexture(c);
     }
 
-    function createSidewalkTexture() {
+    function createMetalTexture(baseHex) {
       const c = document.createElement('canvas'); c.width = 256; c.height = 256;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = '#332944'; ctx.fillRect(0, 0, 256, 256);
-      ctx.strokeStyle = '#4c3e66'; ctx.lineWidth = 3;
-      for (let i = 0; i <= 256; i += 64) {
-        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke();
+      ctx.fillStyle = baseHex; ctx.fillRect(0, 0, 256, 256);
+      for (let y = 0; y < 256; y += 2) {
+        ctx.fillStyle = y % 4 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.12)';
+        ctx.fillRect(0, y, 256, 1);
       }
-      const t = new THREE.CanvasTexture(c);
-      t.wrapS = t.wrapT = THREE.RepeatWrapping;
-      t.repeat.set(20, 20);
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping;
       return t;
     }
 
@@ -196,166 +244,247 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#130722');
-    scene.fog = new THREE.FogExp2('#130722', 0.008);
-    const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.2, 320);
+    scene.background = new THREE.Color('#140826');
+    scene.fog = new THREE.FogExp2('#140826', 0.0055);
+    const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.2, 460);
 
-    scene.add(new THREE.AmbientLight(0x8866cc, 0.95));
-    const sun = new THREE.DirectionalLight(0xff44aa, 1.15);
-    sun.position.set(40, 80, 30);
+    // Свет и атмосфера
+    scene.add(new THREE.HemisphereLight(0xff88cc, 0x1b264f, 0.95));
+    const sun = new THREE.DirectionalLight(0xffb37a, 1.25);
+    sun.position.set(85, 120, 60);
     scene.add(sun);
 
+    // Земля и расширенная сетка дорог
     const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(320, 320),
-      new THREE.MeshStandardMaterial({ map: createSidewalkTexture(), roughness: 0.9 })
+      new THREE.PlaneGeometry(520, 520),
+      new THREE.MeshStandardMaterial({ map: createSidewalkTextures(), roughness: 0.88 })
     );
     ground.rotation.x = -Math.PI / 2;
     scene.add(ground);
 
-    const roadTex = createAsphaltTexture();
-    roadTex.repeat.set(1, 18);
-    const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.7 });
-    const road1 = new THREE.Mesh(new THREE.PlaneGeometry(20, 300), roadMat);
-    road1.rotation.x = -Math.PI / 2; road1.position.y = 0.05;
-    scene.add(road1);
-    const road2 = new THREE.Mesh(new THREE.PlaneGeometry(20, 300), roadMat);
-    road2.rotation.x = -Math.PI / 2; road2.rotation.z = Math.PI / 2; road2.position.y = 0.06;
-    scene.add(road2);
-
-    const buildingColliders = [];
-    const neonPalette = ['#00f0ff', '#ff2a85', '#9d4edd', '#ffbe0b'];
-    function addBuilding(x, z, w, h, d) {
-      const color = neonPalette[Math.floor(Math.random() * neonPalette.length)];
-      const mesh = new THREE.Mesh(
-        new THREE.BoxGeometry(w, h, d),
-        new THREE.MeshStandardMaterial({ map: createBuildingTexture(color), roughness: 0.4, metalness: 0.3 })
-      );
-      mesh.position.set(x, h / 2, z);
-      scene.add(mesh);
-      buildingColliders.push({ x, z, hw: w / 2 + 1.4, hd: d / 2 + 1.4 });
+    const asp = createAsphaltTextures();
+    asp.map.repeat.set(1, 26); asp.bumpMap.repeat.set(1, 26);
+    const roadMat = new THREE.MeshStandardMaterial({ map: asp.map, bumpMap: asp.bumpMap, bumpScale: 0.15, roughness: 0.68 });
+    const roadCoords = [-90, -45, 0, 45, 90];
+    for (const rc of roadCoords) {
+      const rX = new THREE.Mesh(new THREE.PlaneGeometry(20, 460), roadMat);
+      rX.rotation.x = -Math.PI / 2; rX.position.set(rc, 0.05, 0);
+      scene.add(rX);
+      const rZ = new THREE.Mesh(new THREE.PlaneGeometry(20, 460), roadMat);
+      rZ.rotation.x = -Math.PI / 2; rZ.rotation.z = Math.PI / 2; rZ.position.set(0, 0.06, rc);
+      scene.add(rZ);
     }
 
-    const blocks = [-52, -26, 26, 52];
-    for (const bx of blocks) {
-      for (const bz of blocks) {
-        if (Math.random() > 0.15) {
-          addBuilding(bx, bz, 13 + Math.random() * 4, 16 + Math.random() * 32, 13 + Math.random() * 4);
+    // Увеличенный город + фонарные столбы
+    const buildingColliders = [];
+    const neonPalette = ['#00f0ff', '#ff2a85', '#ffbe0b', '#72efdd'];
+    const blockCenters = [-112, -67.5, -22.5, 22.5, 67.5, 112];
+    for (const bx of blockCenters) {
+      for (const bz of blockCenters) {
+        if (Math.abs(bx) < 10 && Math.abs(bz) < 10) continue;
+        if (Math.random() > 0.12) {
+          const w = 16 + Math.random() * 7, d = 16 + Math.random() * 7, h = 18 + Math.random() * 44;
+          const color = neonPalette[Math.floor(Math.random() * neonPalette.length)];
+          const bMesh = new THREE.Mesh(
+            new THREE.BoxGeometry(w, h, d),
+            new THREE.MeshStandardMaterial({ map: createBuildingTexture(color), roughness: 0.42, metalness: 0.25 })
+          );
+          bMesh.position.set(bx, h / 2, bz);
+          scene.add(bMesh);
+          buildingColliders.push({ x: bx, z: bz, hw: w / 2 + 1.4, hd: d / 2 + 1.4 });
         }
       }
     }
 
+    // Фонари вдоль центральных улиц
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0x3b4052, metalness: 0.8, roughness: 0.3 });
+    const lampMat = new THREE.MeshBasicMaterial({ color: 0xffe4a8 });
+    for (const rc of [-45, 0, 45]) {
+      for (const p of [-90, -30, 30, 90]) {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 9, 6), poleMat);
+        pole.position.set(rc + 10.6, 4.5, p);
+        const lamp = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.35, 0.6), lampMat);
+        lamp.position.set(rc + 9.9, 9.1, p);
+        scene.add(pole, lamp);
+      }
+    }
+
+    // Оружие от первого лица
     const gunGroup = new THREE.Group();
-    const gunBody = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.7), new THREE.MeshStandardMaterial({ color: 0x222228, metalness: 0.8, roughness: 0.25 }));
-    const gunBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.45, 8), new THREE.MeshStandardMaterial({ color: 0x00f0ff, emissive: 0x004455 }));
+    const gunBody = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.72), new THREE.MeshStandardMaterial({ map: createMetalTexture('#2a2d38'), metalness: 0.85, roughness: 0.25 }));
+    const gunBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.45, 8), new THREE.MeshStandardMaterial({ color: 0x00f0ff, emissive: 0x004455 }));
     gunBarrel.rotation.x = Math.PI / 2; gunBarrel.position.set(0, 0.03, -0.5);
     gunGroup.add(gunBody, gunBarrel);
     gunGroup.position.set(0.32, -0.26, -0.55);
     camera.add(gunGroup);
     scene.add(camera);
 
+    // Состояние игрока и единственной миссии
     const player = {
       x: 0, y: 2.0, z: 18, yaw: 0, pitch: 0,
       hp: 100, score: 0, wanted: 0, wantedDecay: 0,
       weapon: 0, fireCd: 0, vehicle: null, heliSide: 1
     };
+    const mission = {
+      stage: 0, // 0: поговорить с NPC, 1: добраться до точки, 2: сбить 2 вертолёта, 3: вернуться к NPC, 4: завершено
+      targetPos: new THREE.Vector3(45, 0.3, -45),
+      helisToKill: 2
+    };
 
-    const cars = [];
-    const helicopters = [];
-    const bullets = [];
-    const explosions = [];
+    // Маркер миссии на земле
+    const markerRing = new THREE.Mesh(
+      new THREE.RingGeometry(4.2, 5.5, 24),
+      new THREE.MeshBasicMaterial({ color: 0x00f0ff, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
+    );
+    markerRing.rotation.x = -Math.PI / 2;
+    markerRing.position.set(mission.targetPos.x, 0.16, mission.targetPos.z);
+    markerRing.visible = false;
+    scene.add(markerRing);
+
+    const cars = [], helicopters = [], npcs = [], bullets = [], explosions = [];
 
     function updateWantedUI() {
       const lvl = Math.min(5, Math.floor(player.wanted));
       document.getElementById('wanted-stars').textContent = '★'.repeat(lvl) + '☆'.repeat(5 - lvl);
     }
-
     function addWanted(amount) {
       player.wanted = Math.min(5, player.wanted + amount);
       player.wantedDecay = 8;
       updateWantedUI();
     }
+    function updateMissionUI() {
+      const title = document.getElementById('mission-title');
+      const text = document.getElementById('mission-text');
+      markerRing.visible = mission.stage === 1;
+      if (mission.stage === 0) {
+        title.textContent = 'МИССИЯ: СВЯЗНОЙ';
+        text.textContent = 'Подойдите к NPC с маячком и нажмите E / F.';
+      } else if (mission.stage === 1) {
+        title.textContent = 'МИССИЯ: ТОЧКА СБОРА';
+        text.textContent = 'Доберитесь до синего кольца на перекрёстке.';
+      } else if (mission.stage === 2) {
+        title.textContent = 'МИССИЯ: ЗАЧИСТКА';
+        text.textContent = `Сбейте вертолётов: осталось ${mission.helisToKill}.`;
+      } else if (mission.stage === 3) {
+        title.textContent = 'МИССИЯ: ВОЗВРАТ';
+        text.textContent = 'Вернитесь к связному NPC за наградой.';
+      } else {
+        title.textContent = 'МИССИЯ ВЫПОЛНЕНА';
+        text.textContent = 'Город под вашим контролем. Свободный режим.';
+      }
+    }
+
+    function openDialog(speaker, msg) {
+      document.getElementById('dialog-speaker').textContent = speaker;
+      document.getElementById('dialog-text').textContent = msg;
+      document.getElementById('dialog-box').style.display = 'block';
+    }
+    document.getElementById('dialog-close').addEventListener('click', () => {
+      document.getElementById('dialog-box').style.display = 'none';
+    });
+
+    function createNpcMesh(shirtHex, isQuest = false) {
+      const g = new THREE.Group();
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.25, 0.55), new THREE.MeshStandardMaterial({ color: shirtHex, roughness: 0.7 }));
+      torso.position.y = 1.25;
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.55), new THREE.MeshStandardMaterial({ color: 0xf1c29b, roughness: 0.6 }));
+      head.position.y = 2.18;
+      g.add(torso, head);
+      if (isQuest) {
+        const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), new THREE.MeshBasicMaterial({ color: 0xffbe0b }));
+        beacon.position.y = 3.2;
+        g.add(beacon);
+        g.userData.beacon = beacon;
+      }
+      return g;
+    }
+
+    function spawnNpcs() {
+      const questNpc = createNpcMesh(0xff2a85, true);
+      questNpc.position.set(8, 0, 12);
+      scene.add(questNpc);
+      npcs.push({ group: questNpc, isQuest: true, yaw: 0, walkT: 0 });
+
+      const colors = [0x00f0ff, 0xffbe0b, 0x72efdd, 0x9d4edd, 0xf4a261];
+      for (let i = 0; i < 16; i++) {
+        const g = createNpcMesh(colors[i % colors.length], false);
+        const rx = roadCoords[Math.floor(Math.random() * roadCoords.length)] + 11.5;
+        const rz = (Math.random() - 0.5) * 210;
+        g.position.set(rx, 0, rz);
+        scene.add(g);
+        npcs.push({ group: g, isQuest: false, yaw: Math.random() * Math.PI * 2, walkT: Math.random() * 5 });
+      }
+    }
 
     function spawnCar(isPolice = false, pos = null) {
       const group = new THREE.Group();
-      const bodyColor = isPolice ? 0x162238 : [0xff2a85, 0x00f0ff, 0xffbe0b, 0x8338ec][Math.floor(Math.random() * 4)];
-      const body = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.0, 4.6), new THREE.MeshStandardMaterial({ color: bodyColor, metalness: 0.65, roughness: 0.25 }));
-      body.position.y = 0.85;
-      const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.75, 2.2), new THREE.MeshStandardMaterial({ color: 0x111520, metalness: 0.9, roughness: 0.1 }));
-      cabin.position.set(0, 1.65, -0.2);
+      const baseColor = isPolice ? '#182842' : ['#ff2a85', '#00f0ff', '#ffbe0b', '#72efdd'][Math.floor(Math.random() * 4)];
+      const bodyMat = new THREE.MeshStandardMaterial({ map: createMetalTexture(baseColor), metalness: 0.72, roughness: 0.24 });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.0, 4.6), bodyMat); body.position.y = 0.85;
+      const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.75, 2.2), new THREE.MeshStandardMaterial({ color: 0x0f1624, metalness: 0.92, roughness: 0.08 })); cabin.position.set(0, 1.65, -0.2);
       group.add(body, cabin);
 
       let sirenA = null, sirenB = null;
       if (isPolice) {
-        sirenA = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.3, 0.5), new THREE.MeshBasicMaterial({ color: 0xff0044 }));
-        sirenA.position.set(-0.55, 2.15, -0.2);
-        sirenB = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.3, 0.5), new THREE.MeshBasicMaterial({ color: 0x00aaff }));
-        sirenB.position.set(0.55, 2.15, -0.2);
+        sirenA = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.3, 0.5), new THREE.MeshBasicMaterial({ color: 0xff0044 })); sirenA.position.set(-0.55, 2.15, -0.2);
+        sirenB = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.3, 0.5), new THREE.MeshBasicMaterial({ color: 0x00aaff })); sirenB.position.set(0.55, 2.15, -0.2);
         group.add(sirenA, sirenB);
       }
 
       if (pos) group.position.copy(pos);
       else {
+        const lane = roadCoords[Math.floor(Math.random() * roadCoords.length)];
+        const off = (Math.random() - 0.5) * 210;
         const onX = Math.random() > 0.5;
-        const offset = (Math.random() - 0.5) * 160;
-        group.position.set(onX ? offset : (Math.random() > 0.5 ? -5 : 5), 0, onX ? (Math.random() > 0.5 ? -5 : 5) : offset);
-        group.rotation.y = onX ? (Math.random() > 0.5 ? Math.PI / 2 : -Math.PI / 2) : 0;
+        group.position.set(onX ? off : lane, 0, onX ? lane : off);
+        group.rotation.y = onX ? Math.PI / 2 : 0;
       }
       scene.add(group);
-      cars.push({
-        type: 'car', group, isPolice, sirenA, sirenB,
-        yaw: group.rotation.y, speed: 0, hp: isPolice ? 120 : 90,
-        fireTimer: 1.5 + Math.random() * 1.5, sirenT: 0
-      });
+      cars.push({ type: 'car', group, isPolice, sirenA, sirenB, yaw: group.rotation.y, speed: 0, hp: isPolice ? 120 : 90, fireTimer: 1.5, sirenT: 0 });
     }
 
     function spawnHelicopter(isPolice = false, pos = null) {
       const group = new THREE.Group();
-      const bodyMat = new THREE.MeshStandardMaterial({ color: isPolice ? 0x1b2b48 : 0x2b303a, metalness: 0.7, roughness: 0.3 });
-      const glassMat = new THREE.MeshStandardMaterial({ color: 0x00f0ff, emissive: 0x005577, metalness: 0.9, roughness: 0.1 });
+      const bodyMat = new THREE.MeshStandardMaterial({ map: createMetalTexture(isPolice ? '#1e304f' : '#313745'), metalness: 0.78, roughness: 0.26 });
+      const glassMat = new THREE.MeshStandardMaterial({ color: 0x00f0ff, emissive: 0x004d66, metalness: 0.92, roughness: 0.1 });
       const accentMat = new THREE.MeshStandardMaterial({ color: isPolice ? 0xff2a44 : 0xff2a85, emissive: 0x550022 });
 
       const fuselage = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.8, 5.2), bodyMat);
-      const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.1, 2.0), glassMat);
-      canopy.position.set(0, 0.2, 1.8);
-      const tail = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.7, 4.5), bodyMat);
-      tail.position.set(0, 0.4, -4.4);
-      const wing = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.25, 1.4), accentMat);
-      wing.position.set(0, -0.1, 0.2);
-
+      const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.1, 2.0), glassMat); canopy.position.set(0, 0.2, 1.8);
+      const tail = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.7, 4.5), bodyMat); tail.position.set(0, 0.4, -4.4);
+      const wing = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.25, 1.4), accentMat); wing.position.set(0, -0.1, 0.2);
       const rotor = new THREE.Group();
-      const blade1 = new THREE.Mesh(new THREE.BoxGeometry(11, 0.12, 0.45), new THREE.MeshBasicMaterial({ color: 0x111111 }));
-      const blade2 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.12, 11), new THREE.MeshBasicMaterial({ color: 0x111111 }));
-      rotor.add(blade1, blade2);
+      rotor.add(
+        new THREE.Mesh(new THREE.BoxGeometry(11, 0.12, 0.45), new THREE.MeshBasicMaterial({ color: 0x151518 })),
+        new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.12, 11), new THREE.MeshBasicMaterial({ color: 0x151518 }))
+      );
       rotor.position.set(0, 1.25, 0);
-
       group.add(fuselage, canopy, tail, wing, rotor);
 
       if (pos) group.position.copy(pos);
       else {
-        const angle = Math.random() * Math.PI * 2;
-        const dist = 34 + Math.random() * 20;
-        group.position.set(player.x + Math.cos(angle) * dist, 15 + Math.random() * 8, player.z + Math.sin(angle) * dist);
+        const a = Math.random() * Math.PI * 2;
+        group.position.set(player.x + Math.cos(a) * 42, 17, player.z + Math.sin(a) * 42);
       }
       scene.add(group);
-
-      helicopters.push({
-        type: 'heli', group, rotor, isPolice,
-        yaw: group.rotation.y, speed: 0, vSpeed: 0, hp: 160,
-        angle: Math.random() * Math.PI * 2, radius: 28 + Math.random() * 14,
-        fireTimer: 1.5 + Math.random() * 1.5
-      });
+      helicopters.push({ type: 'heli', group, rotor, isPolice, yaw: group.rotation.y, speed: 0, hp: 160, angle: Math.random() * Math.PI * 2, radius: 30, fireTimer: 1.5 });
       document.getElementById('heli-count').textContent = helicopters.length;
     }
 
     function createExplosion(pos, color = 0xff6600, count = 16) {
       for (let i = 0; i < count; i++) {
         const m = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.55), new THREE.MeshBasicMaterial({ color }));
-        m.position.copy(pos);
-        scene.add(m);
+        m.position.copy(pos); scene.add(m);
         explosions.push({ mesh: m, vel: new THREE.Vector3((Math.random() - 0.5) * 18, Math.random() * 14, (Math.random() - 0.5) * 18), life: 0.7 });
       }
     }
 
+    function findNearestNpc() {
+      for (const n of npcs) {
+        if (n.group.position.distanceTo(new THREE.Vector3(player.x, 0, player.z)) < 5.5) return n;
+      }
+      return null;
+    }
     function findNearestVehicle() {
       let best = null, bestDist = 8.5;
       for (const v of [...cars, ...helicopters]) {
@@ -365,55 +494,65 @@
       return best;
     }
 
-    function toggleVehicle() {
+    function handleInteract() {
       if (player.vehicle) {
         const v = player.vehicle;
         player.vehicle = null;
         player.x = v.group.position.x + Math.cos(v.yaw) * 3.8;
         player.z = v.group.position.z - Math.sin(v.yaw) * 3.8;
-        player.y = 2.0;
-        gunGroup.visible = true;
+        player.y = 2.0; gunGroup.visible = true;
         document.getElementById('mode-text').textContent = 'Пешком';
+        return;
+      }
+      const npc = findNearestNpc();
+      if (npc) {
+        if (npc.isQuest) {
+          if (mission.stage === 0) {
+            mission.stage = 1; updateMissionUI();
+            openDialog('Связной', 'Доберись до синего кольца на перекрёстке, там поднимется тревога.');
+          } else if (mission.stage === 3) {
+            mission.stage = 4; player.score += 1500; player.wanted = 0; updateWantedUI(); updateMissionUI();
+            document.getElementById('score-text').textContent = player.score;
+            openDialog('Связной', 'Отличная работа! Вот твои $1500, розыск снят.');
+          } else {
+            openDialog('Связной', 'Следи за целями по миссии, не задерживайся.');
+          }
+        } else {
+          openDialog('Горожанин', ['Здесь лучше не шуметь рядом с полицией.', 'Видел пару свободных машин на проспекте.', 'Неон сегодня горит ярко.'][Math.floor(Math.random() * 3)]);
+        }
         return;
       }
       const v = findNearestVehicle();
       if (v) {
-        player.vehicle = v;
-        player.yaw = v.yaw;
-        gunGroup.visible = false;
+        player.vehicle = v; player.yaw = v.yaw; gunGroup.visible = false;
         document.getElementById('mode-text').textContent = v.type === 'heli' ? 'Вертолёт' : 'Авто';
         if (!v.isPolice) addWanted(0.4);
       }
     }
 
-    function fireHelicopterWeapon(h) {
-      if (player.fireCd > 0) return;
-      player.fireCd = 0.14;
-      const side = player.heliSide;
-      player.heliSide *= -1;
-      const forward = new THREE.Vector3(Math.sin(h.yaw), -0.06, Math.cos(h.yaw)).normalize();
-      const right = new THREE.Vector3(Math.cos(h.yaw), 0, -Math.sin(h.yaw));
-      const origin = h.group.position.clone().addScaledVector(right, side * 2.8).add(new THREE.Vector3(0, -0.3, 0));
-      const b = new THREE.Mesh(new THREE.SphereGeometry(0.24, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffbe0b }));
-      b.position.copy(origin).addScaledVector(forward, 1.5);
-      scene.add(b);
-      bullets.push({ mesh: b, vel: forward.multiplyScalar(135), life: 2.0, fromEnemy: false, dmg: 32 });
-    }
-
     function fireWeapon() {
-      if (player.vehicle?.type === 'heli') { fireHelicopterWeapon(player.vehicle); return; }
+      if (player.vehicle?.type === 'heli') {
+        if (player.fireCd > 0) return;
+        player.fireCd = 0.14;
+        const h = player.vehicle, side = player.heliSide; player.heliSide *= -1;
+        const forward = new THREE.Vector3(Math.sin(h.yaw), -0.06, Math.cos(h.yaw)).normalize();
+        const right = new THREE.Vector3(Math.cos(h.yaw), 0, -Math.sin(h.yaw));
+        const origin = h.group.position.clone().addScaledVector(right, side * 2.8).add(new THREE.Vector3(0, -0.3, 0));
+        const b = new THREE.Mesh(new THREE.SphereGeometry(0.24, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffbe0b }));
+        b.position.copy(origin).addScaledVector(forward, 1.5); scene.add(b);
+        bullets.push({ mesh: b, vel: forward.multiplyScalar(135), life: 2.0, fromEnemy: false, dmg: 34 });
+        return;
+      }
       if (player.fireCd > 0 || player.vehicle) return;
       const isShotgun = player.weapon === 1;
       player.fireCd = isShotgun ? 0.55 : 0.13;
       gunGroup.position.z = -0.35;
-
       const pellets = isShotgun ? 5 : 1;
       for (let i = 0; i < pellets; i++) {
         const dir = new THREE.Vector3(0, 0, -1).applyEuler(camera.rotation);
         if (isShotgun) { dir.x += (Math.random() - 0.5) * 0.12; dir.y += (Math.random() - 0.5) * 0.12; dir.normalize(); }
         const b = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 6), new THREE.MeshBasicMaterial({ color: 0x00f0ff }));
-        b.position.copy(camera.position).addScaledVector(dir, 1.8);
-        scene.add(b);
+        b.position.copy(camera.position).addScaledVector(dir, 1.8); scene.add(b);
         bullets.push({ mesh: b, vel: dir.multiplyScalar(115), life: 1.8, fromEnemy: false, dmg: isShotgun ? 30 : 24 });
       }
     }
@@ -423,10 +562,10 @@
 
     window.addEventListener('keydown', e => {
       keys[e.code] = true;
-      if (e.code === 'Space') { if (player.vehicle?.type === 'heli') isFiring = true; else isFiring = true; }
+      if (e.code === 'Space') isFiring = true;
       if (e.code === 'KeyQ' || e.code === 'KeyR') { if (player.vehicle?.type === 'heli') heliLift = 1; }
       if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') heliLift = -1;
-      if (e.code === 'KeyE' || e.code === 'KeyF') toggleVehicle();
+      if (e.code === 'KeyE' || e.code === 'KeyF') handleInteract();
     });
     window.addEventListener('keyup', e => {
       keys[e.code] = false;
@@ -449,25 +588,18 @@
 
     let lookTouchId = null, lastTouchX = 0, lastTouchY = 0;
     canvas.addEventListener('touchstart', e => {
-      for (const t of e.changedTouches) {
-        if (t.clientX > window.innerWidth * 0.35 && lookTouchId === null) {
-          lookTouchId = t.identifier; lastTouchX = t.clientX; lastTouchY = t.clientY;
-        }
-      }
+      for (const t of e.changedTouches) if (t.clientX > window.innerWidth * 0.35 && lookTouchId === null) { lookTouchId = t.identifier; lastTouchX = t.clientX; lastTouchY = t.clientY; }
     });
     canvas.addEventListener('touchmove', e => {
-      for (const t of e.changedTouches) {
-        if (t.identifier === lookTouchId) {
-          player.yaw -= (t.clientX - lastTouchX) * 0.0055;
-          player.pitch = Math.max(-1.1, Math.min(1.1, player.pitch - (t.clientY - lastTouchY) * 0.0055));
-          lastTouchX = t.clientX; lastTouchY = t.clientY;
-        }
+      for (const t of e.changedTouches) if (t.identifier === lookTouchId) {
+        player.yaw -= (t.clientX - lastTouchX) * 0.0055;
+        player.pitch = Math.max(-1.1, Math.min(1.1, player.pitch - (t.clientY - lastTouchY) * 0.0055));
+        lastTouchX = t.clientX; lastTouchY = t.clientY;
       }
     });
     canvas.addEventListener('touchend', e => { for (const t of e.changedTouches) if (t.identifier === lookTouchId) lookTouchId = null; });
 
-    const joyZone = document.getElementById('joystick-zone');
-    const joyKnob = document.getElementById('joystick-knob');
+    const joyZone = document.getElementById('joystick-zone'), joyKnob = document.getElementById('joystick-knob');
     let joyId = null;
     function updateJoy(tx, ty) {
       const r = joyZone.getBoundingClientRect();
@@ -488,20 +620,15 @@
     fireBtn.addEventListener('mouseup', () => isFiring = false);
 
     document.getElementById('btn-radio').addEventListener('click', cycleRadio);
-    document.getElementById('btn-enter').addEventListener('click', toggleVehicle);
+    document.getElementById('btn-enter').addEventListener('click', handleInteract);
     document.getElementById('btn-up').addEventListener('touchstart', () => heliLift = 1);
     document.getElementById('btn-up').addEventListener('touchend', () => heliLift = 0);
     document.getElementById('btn-down').addEventListener('touchstart', () => heliLift = -1);
     document.getElementById('btn-down').addEventListener('touchend', () => heliLift = 0);
-
-    document.querySelectorAll('.w-btn[data-w]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.w-btn[data-w]').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        player.weapon = Number(btn.dataset.w);
-      });
-    });
-
+    document.querySelectorAll('.w-btn[data-w]').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.w-btn[data-w]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active'); player.weapon = Number(btn.dataset.w);
+    }));
     document.getElementById('btn-spawn-car').addEventListener('click', () => spawnCar(false, new THREE.Vector3(player.x + 6, 0, player.z - 6)));
     document.getElementById('btn-spawn-heli').addEventListener('click', () => spawnHelicopter(false, new THREE.Vector3(player.x, 12, player.z - 12)));
     document.getElementById('btn-restart').addEventListener('click', () => location.reload());
@@ -509,46 +636,37 @@
       document.getElementById('overlay').style.display = 'none';
       gameStarted = true;
       if (cars.length === 0) {
-        for (let i = 0; i < 6; i++) spawnCar(false);
-        spawnHelicopter(false, new THREE.Vector3(12, 10, -10));
+        spawnNpcs();
+        for (let i = 0; i < 10; i++) spawnCar(false);
+        spawnHelicopter(false, new THREE.Vector3(16, 12, -14));
+        updateMissionUI();
       }
     });
 
-    const miniCanvas = document.getElementById('minimap');
-    const miniCtx = miniCanvas.getContext('2d');
+    const miniCanvas = document.getElementById('minimap'), miniCtx = miniCanvas.getContext('2d');
     function drawMinimap() {
-      const w = miniCanvas.width, h = miniCanvas.height, scale = w / 260;
+      const w = miniCanvas.width, h = miniCanvas.height, scale = w / 460;
       miniCtx.clearRect(0, 0, w, h);
-      miniCtx.fillStyle = 'rgba(15, 10, 30, 0.9)';
-      miniCtx.fillRect(0, 0, w, h);
-
-      // Дороги
-      miniCtx.fillStyle = 'rgba(0, 240, 255, 0.22)';
-      miniCtx.fillRect(w / 2 - 4, 0, 8, h);
-      miniCtx.fillRect(0, h / 2 - 4, w, 8);
-
-      // Машины
+      miniCtx.fillStyle = 'rgba(14, 9, 28, 0.92)'; miniCtx.fillRect(0, 0, w, h);
+      miniCtx.fillStyle = 'rgba(0, 240, 255, 0.2)';
+      for (const rc of roadCoords) {
+        miniCtx.fillRect(w / 2 + rc * scale - 2, 0, 4, h);
+        miniCtx.fillRect(0, h / 2 + rc * scale - 2, w, 4);
+      }
       for (const c of cars) {
-        const mx = w / 2 + c.group.position.x * scale;
-        const my = h / 2 + c.group.position.z * scale;
         miniCtx.fillStyle = c.isPolice ? '#ff2a44' : '#00f0ff';
-        miniCtx.fillRect(mx - 2.5, my - 2.5, 5, 5);
+        miniCtx.fillRect(w / 2 + c.group.position.x * scale - 2, h / 2 + c.group.position.z * scale - 2, 4, 4);
       }
-
-      // Вертолёты
-      for (const hel of helicopters) {
-        const mx = w / 2 + hel.group.position.x * scale;
-        const my = h / 2 + hel.group.position.z * scale;
-        miniCtx.strokeStyle = hel.isPolice ? '#ff2a85' : '#ffbe0b';
-        miniCtx.lineWidth = 1.5;
-        miniCtx.beginPath(); miniCtx.arc(mx, my, 4, 0, Math.PI * 2); miniCtx.stroke();
+      for (const n of npcs) {
+        miniCtx.fillStyle = n.isQuest ? '#ffbe0b' : '#b8a9d9';
+        miniCtx.fillRect(w / 2 + n.group.position.x * scale - 1.5, h / 2 + n.group.position.z * scale - 1.5, 3, 3);
       }
-
-      // Игрок
-      const px = w / 2 + player.x * scale;
-      const py = h / 2 + player.z * scale;
-      miniCtx.fillStyle = '#ffffff';
-      miniCtx.beginPath(); miniCtx.arc(px, py, 3.5, 0, Math.PI * 2); miniCtx.fill();
+      if (mission.stage === 1) {
+        miniCtx.strokeStyle = '#00f0ff'; miniCtx.beginPath();
+        miniCtx.arc(w / 2 + mission.targetPos.x * scale, h / 2 + mission.targetPos.z * scale, 5, 0, Math.PI * 2); miniCtx.stroke();
+      }
+      miniCtx.fillStyle = '#fff'; miniCtx.beginPath();
+      miniCtx.arc(w / 2 + player.x * scale, h / 2 + player.z * scale, 3.5, 0, Math.PI * 2); miniCtx.fill();
     }
 
     let lastTime = performance.now(), policeSpawnTimer = 0;
@@ -562,15 +680,19 @@
         player.wantedDecay -= dt;
         if (player.wantedDecay <= 0) { player.wanted = Math.max(0, player.wanted - 0.5); player.wantedDecay = 7; updateWantedUI(); }
       }
-
       policeSpawnTimer -= dt;
       const wantedLvl = Math.floor(player.wanted);
       if (wantedLvl >= 1 && policeSpawnTimer <= 0) {
         policeSpawnTimer = 6;
-        const policeCars = cars.filter(c => c.isPolice).length;
-        if (policeCars < wantedLvl + 1) spawnCar(true);
-        const policeHelis = helicopters.filter(h => h.isPolice).length;
-        if (wantedLvl >= 3 && policeHelis < wantedLvl - 2) spawnHelicopter(true);
+        if (cars.filter(c => c.isPolice).length < wantedLvl + 1) spawnCar(true);
+        if (wantedLvl >= 3 && helicopters.filter(h => h.isPolice).length < wantedLvl - 2) spawnHelicopter(true);
+      }
+
+      // Проверка этапов миссии
+      if (mission.stage === 1 && Math.hypot(player.x - mission.targetPos.x, player.z - mission.targetPos.z) < 10) {
+        mission.stage = 2; addWanted(3); updateMissionUI();
+        spawnHelicopter(true); spawnHelicopter(true);
+        openDialog('Тревога', 'Полиция подняла вертолёты! Сбейте 2 цели и возвращайтесь к связному.');
       }
 
       const moveF = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0) - joyVec.y;
@@ -578,39 +700,36 @@
 
       if (!player.vehicle) {
         const speed = 14 * dt;
-        const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
-        const rx = Math.cos(player.yaw), rz = -Math.sin(player.yaw);
-        const nx = player.x + (fx * moveF + rx * moveR) * speed;
-        const nz = player.z + (fz * moveF + rz * moveR) * speed;
+        const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw), rx = Math.cos(player.yaw), rz = -Math.sin(player.yaw);
+        const nx = player.x + (fx * moveF + rx * moveR) * speed, nz = player.z + (fz * moveF + rz * moveR) * speed;
         let blocked = false;
         for (const b of buildingColliders) if (Math.abs(nx - b.x) < b.hw && Math.abs(nz - b.z) < b.hd) { blocked = true; break; }
-        if (!blocked && Math.abs(nx) < 130 && Math.abs(nz) < 130) { player.x = nx; player.z = nz; }
+        if (!blocked && Math.abs(nx) < 225 && Math.abs(nz) < 225) { player.x = nx; player.z = nz; }
         camera.position.set(player.x, player.y, player.z);
         camera.rotation.order = 'YXZ'; camera.rotation.y = player.yaw; camera.rotation.x = player.pitch;
-        document.getElementById('prompt').style.display = findNearestVehicle() ? 'block' : 'none';
+        const nearNpc = findNearestNpc(), nearVeh = findNearestVehicle();
+        const pr = document.getElementById('prompt');
+        if (nearNpc) { pr.textContent = nearNpc.isQuest ? 'E / F: Поговорить со связным' : 'E / F: Диалог с NPC'; pr.style.display = 'block'; }
+        else if (nearVeh) { pr.textContent = 'E / F: Сесть в транспорт'; pr.style.display = 'block'; }
+        else pr.style.display = 'none';
       } else if (player.vehicle.type === 'car') {
         const c = player.vehicle;
-        c.speed += moveF * 36 * dt;
-        c.speed *= 0.96;
+        c.speed += moveF * 38 * dt; c.speed *= 0.96;
         c.yaw -= moveR * 2.2 * dt * Math.sign(c.speed || moveF);
         c.group.rotation.y = c.yaw;
-        c.group.position.x += Math.sin(c.yaw) * c.speed * dt;
-        c.group.position.z += Math.cos(c.yaw) * c.speed * dt;
+        c.group.position.x += Math.sin(c.yaw) * c.speed * dt; c.group.position.z += Math.cos(c.yaw) * c.speed * dt;
         player.x = c.group.position.x; player.z = c.group.position.z;
-        camera.position.set(c.group.position.x - Math.sin(c.yaw) * 7, c.group.position.y + 4.2, c.group.position.z - Math.cos(c.yaw) * 7);
+        camera.position.set(c.group.position.x - Math.sin(c.yaw) * 7.5, c.group.position.y + 4.3, c.group.position.z - Math.cos(c.yaw) * 7.5);
         camera.lookAt(c.group.position.x + Math.sin(c.yaw) * 6, c.group.position.y + 1.5, c.group.position.z + Math.cos(c.yaw) * 6);
         document.getElementById('prompt').style.display = 'none';
       } else {
         const h = player.vehicle;
-        h.rotor.rotation.y += dt * 36;
-        h.yaw -= moveR * 1.8 * dt;
-        h.group.rotation.y = h.yaw;
-        const thrust = moveF * 24 * dt;
-        h.group.position.x += Math.sin(h.yaw) * thrust;
-        h.group.position.z += Math.cos(h.yaw) * thrust;
-        h.group.position.y = Math.max(2.5, Math.min(65, h.group.position.y + heliLift * 14 * dt));
+        h.rotor.rotation.y += dt * 36; h.yaw -= moveR * 1.8 * dt; h.group.rotation.y = h.yaw;
+        const thrust = moveF * 26 * dt;
+        h.group.position.x += Math.sin(h.yaw) * thrust; h.group.position.z += Math.cos(h.yaw) * thrust;
+        h.group.position.y = Math.max(2.5, Math.min(72, h.group.position.y + heliLift * 15 * dt));
         player.x = h.group.position.x; player.y = h.group.position.y; player.z = h.group.position.z;
-        camera.position.set(h.group.position.x - Math.sin(h.yaw) * 11, h.group.position.y + 4.5, h.group.position.z - Math.cos(h.yaw) * 11);
+        camera.position.set(h.group.position.x - Math.sin(h.yaw) * 11.5, h.group.position.y + 4.6, h.group.position.z - Math.cos(h.yaw) * 11.5);
         camera.lookAt(h.group.position.x + Math.sin(h.yaw) * 10, h.group.position.y, h.group.position.z + Math.cos(h.yaw) * 10);
         document.getElementById('prompt').style.display = 'none';
       }
@@ -619,8 +738,24 @@
       gunGroup.position.z += (-0.55 - gunGroup.position.z) * 10 * dt;
       if (isFiring) fireWeapon();
 
-      for (let i = cars.length - 1; i >= 0; i--) {
-        const c = cars[i];
+      // Анимация NPC
+      for (const n of npcs) {
+        if (n.userData?.beacon) n.userData.beacon.rotation.y += dt * 2.5;
+        if (n.group.userData?.beacon) n.group.userData.beacon.rotation.y += dt * 2.5;
+        if (n.isQuest) {
+          if (n.group.userData.beacon) n.group.userData.beacon.rotation.y += dt * 2.5;
+          continue;
+        }
+        n.walkT += dt;
+        if (n.walkT > 4) { n.walkT = 0; n.yaw += (Math.random() - 0.5) * 2.2; }
+        n.group.rotation.y = n.yaw;
+        n.group.position.x += Math.sin(n.yaw) * 2.2 * dt;
+        n.group.position.z += Math.cos(n.yaw) * 2.2 * dt;
+        if (Math.abs(n.group.position.x) > 215 || Math.abs(n.group.position.z) > 215) n.yaw += Math.PI;
+      }
+
+      // Машины ИИ
+      for (const c of cars) {
         if (player.vehicle === c) continue;
         if (c.isPolice && wantedLvl >= 1) {
           c.sirenT += dt * 10;
@@ -630,67 +765,64 @@
           }
           const dx = player.x - c.group.position.x, dz = player.z - c.group.position.z;
           c.yaw = Math.atan2(dx, dz); c.group.rotation.y = c.yaw;
-          if (Math.hypot(dx, dz) > 12) {
-            c.group.position.x += Math.sin(c.yaw) * 16 * dt;
-            c.group.position.z += Math.cos(c.yaw) * 16 * dt;
-          }
+          if (Math.hypot(dx, dz) > 12) { c.group.position.x += Math.sin(c.yaw) * 16 * dt; c.group.position.z += Math.cos(c.yaw) * 16 * dt; }
           c.fireTimer -= dt;
-          if (c.fireTimer <= 0 && Math.hypot(dx, dz) < 55) {
+          if (c.fireTimer <= 0 && Math.hypot(dx, dz) < 58) {
             c.fireTimer = 1.8;
             const dir = new THREE.Vector3(dx, (player.y - 1.2) - c.group.position.y, dz).normalize();
             const b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 6, 6), new THREE.MeshBasicMaterial({ color: 0xff2a85 }));
-            b.position.copy(c.group.position).add(new THREE.Vector3(0, 1.5, 0));
-            scene.add(b);
+            b.position.copy(c.group.position).add(new THREE.Vector3(0, 1.5, 0)); scene.add(b);
             bullets.push({ mesh: b, vel: dir.multiplyScalar(42), life: 2.2, fromEnemy: true, dmg: 6 });
           }
         } else {
-          c.group.position.x += Math.sin(c.yaw) * 12 * dt;
-          c.group.position.z += Math.cos(c.yaw) * 12 * dt;
-          if (Math.abs(c.group.position.x) > 125 || Math.abs(c.group.position.z) > 125) c.yaw += Math.PI;
+          c.group.position.x += Math.sin(c.yaw) * 13 * dt; c.group.position.z += Math.cos(c.yaw) * 13 * dt;
+          if (Math.abs(c.group.position.x) > 220 || Math.abs(c.group.position.z) > 220) c.yaw += Math.PI;
           c.group.rotation.y = c.yaw;
         }
       }
 
-      for (let i = helicopters.length - 1; i >= 0; i--) {
-        const h = helicopters[i];
+      // Вертолёты ИИ
+      for (const h of helicopters) {
         if (player.vehicle === h) continue;
         h.rotor.rotation.y += dt * 28;
         if (h.isPolice && wantedLvl >= 3) {
           h.angle += dt * 0.55;
-          const tx = player.x + Math.cos(h.angle) * 26, tz = player.z + Math.sin(h.angle) * 26;
-          h.group.position.x += (tx - h.group.position.x) * dt * 1.6;
-          h.group.position.z += (tz - h.group.position.z) * dt * 1.6;
+          h.group.position.x += (player.x + Math.cos(h.angle) * 28 - h.group.position.x) * dt * 1.6;
+          h.group.position.z += (player.z + Math.sin(h.angle) * 28 - h.group.position.z) * dt * 1.6;
           h.group.lookAt(player.x, player.y, player.z);
           h.fireTimer -= dt;
           if (h.fireTimer <= 0) {
             h.fireTimer = 1.6;
             const dir = new THREE.Vector3(player.x - h.group.position.x, player.y - h.group.position.y, player.z - h.group.position.z).normalize();
             const b = new THREE.Mesh(new THREE.SphereGeometry(0.26, 6, 6), new THREE.MeshBasicMaterial({ color: 0xff2a85 }));
-            b.position.copy(h.group.position);
-            scene.add(b);
+            b.position.copy(h.group.position); scene.add(b);
             bullets.push({ mesh: b, vel: dir.multiplyScalar(46), life: 2.5, fromEnemy: true, dmg: 9 });
           }
         }
       }
 
+      // Пули
       for (let i = bullets.length - 1; i >= 0; i--) {
         const b = bullets[i];
-        b.mesh.position.addScaledVector(b.vel, dt);
-        b.life -= dt;
+        b.mesh.position.addScaledVector(b.vel, dt); b.life -= dt;
         let hit = false;
         if (!b.fromEnemy) {
           for (let j = helicopters.length - 1; j >= 0; j--) {
             const h = helicopters[j];
             if (player.vehicle === h) continue;
             if (b.mesh.position.distanceTo(h.group.position) < 4.5) {
-              h.hp -= b.dmg; hit = true;
-              createExplosion(b.mesh.position, 0x00f0ff, 5);
+              h.hp -= b.dmg; hit = true; createExplosion(b.mesh.position, 0x00f0ff, 5);
               if (h.hp <= 0) {
                 createExplosion(h.group.position, 0xff5500, 24);
                 scene.remove(h.group); helicopters.splice(j, 1);
                 player.score += 500; addWanted(1);
                 document.getElementById('score-text').textContent = player.score;
                 document.getElementById('heli-count').textContent = helicopters.length;
+                if (mission.stage === 2) {
+                  mission.helisToKill = Math.max(0, mission.helisToKill - 1);
+                  if (mission.helisToKill === 0) mission.stage = 3;
+                  updateMissionUI();
+                }
               }
               break;
             }
@@ -716,15 +848,13 @@
           document.getElementById('hp-text').textContent = player.hp;
           document.getElementById('hp-fill').style.width = player.hp + '%';
           if (player.hp <= 0) {
-            gameStarted = false;
-            document.exitPointerLock?.();
+            gameStarted = false; document.exitPointerLock?.();
             document.getElementById('overlay').style.display = 'flex';
             document.querySelector('#overlay h1').textContent = 'WASTED';
             document.querySelector('#overlay p').textContent = 'Счёт: $' + player.score;
             document.getElementById('btn-start').textContent = 'ЗАНОВО';
             player.hp = 100; player.wanted = 0; updateWantedUI();
-            document.getElementById('hp-text').textContent = 100;
-            document.getElementById('hp-fill').style.width = '100%';
+            document.getElementById('hp-text').textContent = 100; document.getElementById('hp-fill').style.width = '100%';
           }
         }
         if (hit || b.life <= 0) { scene.remove(b.mesh); bullets.splice(i, 1); }
@@ -732,9 +862,7 @@
 
       for (let i = explosions.length - 1; i >= 0; i--) {
         const e = explosions[i];
-        e.mesh.position.addScaledVector(e.vel, dt);
-        e.vel.y -= 18 * dt;
-        e.life -= dt;
+        e.mesh.position.addScaledVector(e.vel, dt); e.vel.y -= 18 * dt; e.life -= dt;
         if (e.life <= 0) { scene.remove(e.mesh); explosions.splice(i, 1); }
       }
 
@@ -743,11 +871,9 @@
     }
 
     window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
+      camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
-
     requestAnimationFrame(animate);
   </script>
 </body>
