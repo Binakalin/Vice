@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Baku Vice 3D: All-in-One</title>
+  <title>Baku Vice 3D: Casino & MP Fix</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
@@ -27,10 +27,10 @@
     .ar-fill { width: 50%; height: 100%; background: linear-gradient(90deg, #72efdd, #4ea8de); }
 
     .right-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-    .mission-box { max-width: 230px; text-align: right; }
+    .mission-box { max-width: 235px; text-align: right; }
     .mission-title { color: #00f0ff; font-size: 11.5px; font-weight: 800; }
     .mission-text { font-size: 11px; color: #e8efff; line-height: 1.25; }
-    .feed-pill { font-size: 10.5px; color: #d8f8ff; background: rgba(0, 240, 255, 0.14); border: 1px solid rgba(0, 240, 255, 0.45); border-radius: 999px; padding: 3px 10px; max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .feed-pill { font-size: 10.5px; color: #d8f8ff; background: rgba(0, 240, 255, 0.14); border: 1px solid rgba(0, 240, 255, 0.45); border-radius: 999px; padding: 3px 10px; max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     #quick-menu {
       position: fixed; right: 10px; bottom: 196px;
@@ -97,15 +97,15 @@
           <div class="bar"><div class="hp-fill" id="hp-fill"></div></div>
           <div class="bar"><div class="ar-fill" id="ar-fill"></div></div>
         </div>
-        <div>💰 $<span id="score-text">1500</span> | 🌐 <span id="mp-status">Локально</span></div>
+        <div>💰 $<span id="score-text">1500</span> | 🌐 <span id="mp-status">Комната</span></div>
       </div>
 
       <div class="right-stack">
         <div class="panel mission-box">
-          <div class="mission-title" id="mission-title">БАКУ: НАБЕРЕЖНАЯ</div>
-          <div class="mission-text" id="mission-text">Откройте ☰ для полного экрана, карты, MP и радио.</div>
+          <div class="mission-title" id="mission-title">БАКУ: КВАРТАЛЫ</div>
+          <div class="mission-text" id="mission-text">Казино (-67.5, -67.5) и магазин (67.5, 67.5) вынесены с дорог.</div>
         </div>
-        <div class="feed-pill" id="feed-pill">@baku_dog: Готово к запуску</div>
+        <div class="feed-pill" id="feed-pill">@baku_mp: Мультиплеер активен</div>
       </div>
     </div>
 
@@ -149,18 +149,19 @@
   </div>
 
   <div class="modal" id="modal-mp">
-    <h3>Мультиплеер (WebSocket)</h3>
-    <p>Укажите адрес WebSocket-сервера (<code>wss://...</code>). Без него работает локальный режим.</p>
-    <div class="modal-row"><input type="text" id="mp-url" placeholder="wss://your-mp-server.example/ws" /></div>
+    <h3>Мультиплеер Баку</h3>
+    <p id="mp-desc">Локальная комната (BroadcastChannel) уже работает. При желании укажите свой WebSocket-сервер (<code>wss://...</code>).</p>
+    <div class="modal-row"><input type="text" id="mp-nick" placeholder="Ваш ник (например: BakuDriver)" /></div>
+    <div class="modal-row"><input type="text" id="mp-url" placeholder="wss://... (необязательно)" /></div>
     <div class="modal-row">
-      <button class="m-btn sec" id="mp-connect">Подключить</button>
+      <button class="m-btn sec" id="mp-connect">Применить</button>
       <button class="m-btn ghost" id="close-mp">Закрыть</button>
     </div>
   </div>
 
   <div class="modal" id="modal-casino">
-    <h3>Caspian Royal Casino</h3>
-    <p id="casino-info">За столами сидят игроки. Выберите игру:</p>
+    <h3>Caspian Royal Casino (Обновлённое)</h3>
+    <p id="casino-info">Банк стола: <span id="casino-pot">$0</span>. Выберите игру:</p>
     <div class="poker-cards" id="poker-cards">
       <div class="card-box">A♠</div><div class="card-box">K♥</div><div class="card-box">Q♦</div><div class="card-box">J♣</div><div class="card-box">10♠</div>
     </div>
@@ -187,7 +188,7 @@
       <button class="m-btn" id="buy-ar">Броня +50 ($200)</button>
     </div>
     <div class="modal-row">
-      <button class="m-btn sec" id="buy-neon">Неон-авто ($300)</button>
+      <button class="m-btn sec" id="buy-neon">Неон-прицел ($300)</button>
       <button class="m-btn ghost" id="close-shop">Закрыть</button>
     </div>
   </div>
@@ -213,7 +214,7 @@
 
   <div id="overlay">
     <h1>🐕 БАКУ VICE 3D</h1>
-    <p>Единый index.html с Telegram WebApp SDK и Three.js. Готово для хостинга по одной ссылке.</p>
+    <p>Здания вынесены с дорог, текстуры мусорных баков обновлены, казино переработано, мультиплеер починен.</p>
     <button id="btn-start">ИГРАТЬ</button>
   </div>
 
@@ -234,23 +235,16 @@
     }
 
     const settings = { sens: 1.0, gfx: 'med' };
-    let modalOpen = false, mapOpen = false, userPin = null;
-    let mpSocket = null, mpId = 'me_' + Math.random().toString(36).slice(2, 7);
-    const remotePlayers = new Map();
+    let modalOpen = false, mapOpen = false, userPin = null, casinoPot = 0;
 
     function closeQuickMenu() { document.getElementById('quick-menu').style.display = 'none'; }
-    function toggleQuickMenu() {
-      const m = document.getElementById('quick-menu');
-      m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
-    }
-    function refreshLock() {
-      const anyModal = ['modal-mp', 'modal-casino', 'modal-shop', 'modal-settings'].some(id => document.getElementById(id).style.display === 'block');
-      modalOpen = anyModal || mapOpen;
-    }
+    function toggleQuickMenu() { const m = document.getElementById('quick-menu'); m.style.display = m.style.display === 'flex' ? 'none' : 'flex'; }
+    function refreshLock() { modalOpen = ['modal-mp','modal-casino','modal-shop','modal-settings'].some(id => document.getElementById(id).style.display === 'block') || mapOpen; }
     function setModal(id, show) { closeQuickMenu(); document.getElementById(id).style.display = show ? 'block' : 'none'; refreshLock(); }
     function setMapOpen(show) { closeQuickMenu(); mapOpen = show; document.getElementById('map-screen').style.display = show ? 'flex' : 'none'; refreshLock(); if (show) renderMap(fctx, full.width, true); }
     function pushFeed(msg) { document.getElementById('feed-pill').textContent = msg; }
 
+    // Радио
     const radioTracks = ['Synth', 'Trap', 'Off'];
     let radioIdx = 0, audioCtx = null, radioTimer = null, stepIdx = 0;
     const patterns = { Synth: [110,110,146.83,164.81,130.81,130.81,196,164.81], Trap: [73.42,0,73.42,87.31,0,98,73.42,110] };
@@ -274,10 +268,11 @@
       }
     }
 
+    // Текстуры: асфальт, фасады, мусорные баки
     function createAsphaltTex() {
       const c = document.createElement('canvas'); c.width = 512; c.height = 512; const ctx = c.getContext('2d');
       ctx.fillStyle = '#1b1d24'; ctx.fillRect(0, 0, 512, 512);
-      for (let i = 0; i < 8000; i++) { const v = 22 + Math.random() * 32; ctx.fillStyle = `rgb(${v},${v},${v+6})`; ctx.fillRect(Math.random()*512, Math.random()*512, 2, 2); }
+      for (let i = 0; i < 8000; i++) { const v = 22 + Math.random()*32; ctx.fillStyle = `rgb(${v},${v},${v+6})`; ctx.fillRect(Math.random()*512, Math.random()*512, 2, 2); }
       ctx.fillStyle = '#e7c547'; for (let y = 10; y < 512; y += 64) ctx.fillRect(251, y, 10, 38);
       const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
     }
@@ -288,6 +283,16 @@
         const r = Math.random(); ctx.fillStyle = r > 0.72 ? '#ffe9a8' : r > 0.52 ? neon : '#2a2636'; ctx.fillRect(x, y, 20, 16);
       }
       ctx.strokeStyle = neon; ctx.lineWidth = 5; ctx.strokeRect(3, 3, 250, 506);
+      return new THREE.CanvasTexture(c);
+    }
+    function createTrashBinTex(baseColor) {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256; const ctx = c.getContext('2d');
+      ctx.fillStyle = baseColor; ctx.fillRect(0, 0, 256, 256);
+      ctx.fillStyle = '#11161d'; ctx.fillRect(0, 0, 256, 48); // крышка
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      for (let x = 24; x < 236; x += 38) ctx.fillRect(x, 60, 14, 176); // рёбра жёсткости
+      ctx.fillStyle = '#ffbe0b'; ctx.fillRect(0, 118, 256, 18); // светоотражающая полоса
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 20px sans-serif'; ctx.fillText('BAKU BIN', 68, 134);
       return new THREE.CanvasTexture(c);
     }
 
@@ -309,14 +314,15 @@
     }
     applyGraphics();
 
+    // Земля, море, грязь, горы
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(680, 680), new THREE.MeshStandardMaterial({ color: 0x5c4b3b, roughness: 0.95 }));
-    ground.rotation.x = -Math.PI / 2; scene.add(ground);
+    ground.rotation.x = -Math.PI/2; scene.add(ground);
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(680, 260), new THREE.MeshStandardMaterial({ color: 0x0a4d78, roughness: 0.22, metalness: 0.65 }));
-    sea.rotation.x = -Math.PI / 2; sea.position.set(0, 0.03, -270); scene.add(sea);
+    sea.rotation.x = -Math.PI/2; sea.position.set(0, 0.03, -270); scene.add(sea);
 
     for (let i = 0; i < 28; i++) {
-      const mud = new THREE.Mesh(new THREE.CircleGeometry(4 + Math.random() * 6, 12), new THREE.MeshStandardMaterial({ color: 0x3b2b1e, roughness: 1 }));
-      mud.rotation.x = -Math.PI / 2; mud.position.set((Math.random()-0.5)*260, 0.04, (Math.random()-0.5)*220); scene.add(mud);
+      const mud = new THREE.Mesh(new THREE.CircleGeometry(4 + Math.random()*6, 12), new THREE.MeshStandardMaterial({ color: 0x3b2b1e, roughness: 1 }));
+      mud.rotation.x = -Math.PI/2; mud.position.set((Math.random()-0.5)*260, 0.04, (Math.random()-0.5)*220); scene.add(mud);
     }
     for (let i = 0; i < 18; i++) {
       const h = 45 + Math.random()*65, r = 36 + Math.random()*34;
@@ -324,6 +330,7 @@
       const ang = (i/18)*Math.PI*2; hill.position.set(Math.cos(ang)*290, h/2 - 4, Math.sin(ang)*290); scene.add(hill);
     }
 
+    // Дороги
     const roadTex = createAsphaltTex(); roadTex.repeat.set(1, 26);
     const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.45, metalness: 0.18 });
     const roadCoords = [-90, -45, 0, 45, 90];
@@ -333,54 +340,63 @@
       scene.add(r1, r2);
     }
 
+    // Координаты казино и магазина — строго внутри кварталов, НЕ на дорогах
+    const casinoPos = new THREE.Vector3(-67.5, 0, -67.5);
+    const shopPos = new THREE.Vector3(67.5, 0, 67.5);
+
     const buildingColliders = [];
     const neons = ['#00f0ff', '#ff2a85', '#ffbe0b', '#72efdd'];
-    const blocks = [-112, -67.5, -22.5, 22.5, 67.5, 112];
+    const blocks = [-112.5, -67.5, -22.5, 22.5, 67.5, 112.5];
     for (const bx of blocks) for (const bz of blocks) {
+      if ((bx === casinoPos.x && bz === casinoPos.z) || (bx === shopPos.x && bz === shopPos.z)) continue;
       if (Math.abs(bx) < 12 && Math.abs(bz) < 12) continue;
       if (Math.random() > 0.15) {
-        const w = 16 + Math.random()*6, d = 16 + Math.random()*6, h = 18 + Math.random()*40;
+        const w = 16 + Math.random()*5, d = 16 + Math.random()*5, h = 18 + Math.random()*38;
         const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ map: createFacadeTex(neons[Math.floor(Math.random()*neons.length)]), roughness: 0.45 }));
         m.position.set(bx, h/2, bz); scene.add(m);
-        buildingColliders.push({ x: bx, z: bz, hw: w/2 + 1.6, hd: d/2 + 1.6 });
+        buildingColliders.push({ x: bx, z: bz, hw: w/2 + 1.4, hd: d/2 + 1.4 });
       }
     }
 
+    // Мусорные баки с текстурами
+    const binTexGreen = createTrashBinTex('#1d6f42');
+    const binTexSlate = createTrashBinTex('#2b3545');
     for (let i = 0; i < 24; i++) {
-      const bin = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.5, 1.1), new THREE.MeshStandardMaterial({ color: i%2 ? 0x1d6f42 : 0x2b3545, roughness: 0.7 }));
+      const bin = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.6, 1.2), new THREE.MeshStandardMaterial({ map: i%2 ? binTexGreen : binTexSlate, roughness: 0.65 }));
       const rc = roadCoords[i % roadCoords.length];
-      bin.position.set(rc + 11.2, 0.75, -180 + i*15); scene.add(bin);
+      bin.position.set(rc + 11.4, 0.8, -180 + i*15); scene.add(bin);
       buildingColliders.push({ x: bin.position.x, z: bin.position.z, hw: 0.9, hd: 0.8 });
     }
 
-    const casinoPos = new THREE.Vector3(-45, 0, -45);
-    const casinoFloor = new THREE.Mesh(new THREE.BoxGeometry(28, 0.3, 24), new THREE.MeshStandardMaterial({ color: 0x2a0f1d, roughness: 0.3 }));
+    // Казино (-67.5, -67.5) с входом, столами и игроками
+    const casinoFloor = new THREE.Mesh(new THREE.BoxGeometry(24, 0.3, 22), new THREE.MeshStandardMaterial({ color: 0x2a0f1d, roughness: 0.3 }));
     casinoFloor.position.set(casinoPos.x, 0.15, casinoPos.z); scene.add(casinoFloor);
     function addWall(x, z, w, h, d) {
       const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: 0x1c1430, roughness: 0.4 }));
       wall.position.set(x, h/2, z); scene.add(wall);
-      buildingColliders.push({ x, z, hw: w/2 + 0.6, hd: d/2 + 0.6 });
+      buildingColliders.push({ x, z, hw: w/2 + 0.5, hd: d/2 + 0.5 });
     }
-    addWall(casinoPos.x, casinoPos.z - 12, 28, 10, 1.2);
-    addWall(casinoPos.x - 14, casinoPos.z, 1.2, 10, 24);
-    addWall(casinoPos.x + 14, casinoPos.z, 1.2, 10, 24);
-    addWall(casinoPos.x - 9.5, casinoPos.z + 12, 9, 10, 1.2);
-    addWall(casinoPos.x + 9.5, casinoPos.z + 12, 9, 10, 1.2);
+    addWall(casinoPos.x, casinoPos.z - 11, 24, 10, 1.2);
+    addWall(casinoPos.x - 12, casinoPos.z, 1.2, 10, 22);
+    addWall(casinoPos.x + 12, casinoPos.z, 1.2, 10, 22);
+    addWall(casinoPos.x - 8, casinoPos.z + 11, 7.5, 10, 1.2);
+    addWall(casinoPos.x + 8, casinoPos.z + 11, 7.5, 10, 1.2);
 
-    for (const [tx, tz] of [[-51,-47],[-39,-47],[-45,-40]]) {
-      const tbl = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.0, 1.1, 16), new THREE.MeshStandardMaterial({ color: 0x0f7a44, roughness: 0.5 }));
+    for (const [ox, oz] of [[-5,-2],[5,-2],[0,4]]) {
+      const tx = casinoPos.x + ox, tz = casinoPos.z + oz;
+      const tbl = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 1.8, 1.1, 16), new THREE.MeshStandardMaterial({ color: 0x0f7a44, roughness: 0.5 }));
       tbl.position.set(tx, 0.7, tz); scene.add(tbl);
       for (let k = 0; k < 3; k++) {
         const ang = (k/3)*Math.PI*2;
         const p = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.7, 0.55), new THREE.MeshStandardMaterial({ color: [0xffbe0b,0x00f0ff,0xff2a85][k] }));
-        p.position.set(tx+Math.cos(ang)*3.1, 0.9, tz+Math.sin(ang)*3.1); scene.add(p);
+        p.position.set(tx+Math.cos(ang)*2.9, 0.9, tz+Math.sin(ang)*2.9); scene.add(p);
       }
     }
 
-    const shopPos = new THREE.Vector3(45, 0, 45);
-    const shopMesh = new THREE.Mesh(new THREE.BoxGeometry(12, 7, 12), new THREE.MeshStandardMaterial({ map: createFacadeTex('#00f0ff') }));
-    shopMesh.position.set(shopPos.x, 3.5, shopPos.z - 7); scene.add(shopMesh);
-    buildingColliders.push({ x: shopPos.x, z: shopPos.z - 7, hw: 6.8, hd: 6.8 });
+    // Магазин (67.5, 67.5)
+    const shopMesh = new THREE.Mesh(new THREE.BoxGeometry(16, 8, 16), new THREE.MeshStandardMaterial({ map: createFacadeTex('#00f0ff') }));
+    shopMesh.position.set(shopPos.x, 4, shopPos.z); scene.add(shopMesh);
+    buildingColliders.push({ x: shopPos.x, z: shopPos.z, hw: 8.6, hd: 8.6 });
 
     const pinGroup = new THREE.Group();
     const pinRing = new THREE.Mesh(new THREE.RingGeometry(3.8, 5.2, 24), new THREE.MeshBasicMaterial({ color: 0x00ff88, side: THREE.DoubleSide }));
@@ -392,7 +408,7 @@
     gunGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.7), new THREE.MeshStandardMaterial({ color: 0x262934, metalness: 0.85 })));
     gunGroup.position.set(0.32, -0.26, -0.55); camera.add(gunGroup); scene.add(camera);
 
-    const player = { x: 0, y: 2.0, vy: 0, grounded: true, z: 18, yaw: 0, targetYaw: 0, pitch: 0, targetPitch: 0, hp: 100, armor: 50, score: 1500, weapon: 0, fireCd: 0 };
+    const player = { x: 0, y: 2.0, vy: 0, grounded: true, z: 18, yaw: 0, targetYaw: 0, pitch: 0, targetPitch: 0, hp: 100, armor: 50, score: 1500, weapon: 0, fireCd: 0, neonCrosshair: false };
     const bullets = [];
 
     function collidesBuilding(x, z, r = 1.1) {
@@ -405,13 +421,65 @@
       document.getElementById('hp-fill').style.width = player.hp + '%';
       document.getElementById('ar-fill').style.width = player.armor + '%';
       document.getElementById('score-text').textContent = player.score;
+      document.getElementById('casino-pot').textContent = '$' + casinoPot;
     }
     function jumpPlayer() { if (player.grounded) { player.vy = 9.5; player.grounded = false; } }
     function handleInteract() {
       if (modalOpen) return;
-      if (Math.hypot(player.x-casinoPos.x, player.z-casinoPos.z) < 12) { setModal('modal-casino', true); return; }
-      if (Math.hypot(player.x-shopPos.x, player.z-shopPos.z) < 9.5) { setModal('modal-shop', true); return; }
+      if (Math.hypot(player.x-casinoPos.x, player.z-casinoPos.z) < 13) { setModal('modal-casino', true); return; }
+      if (Math.hypot(player.x-shopPos.x, player.z-shopPos.z) < 12.5) { setModal('modal-shop', true); return; }
     }
+
+    // Мультиплеер: BroadcastChannel + опциональный WebSocket (?mp= или поле ввода)
+    const mpId = 'baku_' + Math.random().toString(36).slice(2, 7);
+    let mpNick = 'BakuPlayer_' + mpId.slice(-3);
+    const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('baku_vice_mp_room') : null;
+    let mpSocket = null;
+    const remotePlayers = new Map();
+
+    function upsertRemotePlayer(d) {
+      if (!d || !d.id || d.id === mpId) return;
+      let entry = remotePlayers.get(d.id);
+      if (!entry) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.85, 0.65), new THREE.MeshStandardMaterial({ color: 0x00ff88 }));
+        scene.add(mesh);
+        entry = { mesh, tx: d.x, ty: (d.y || 2) - 1, tz: d.z, yaw: d.yaw || 0, lastSeen: performance.now() };
+        remotePlayers.set(d.id, entry);
+      }
+      entry.tx = d.x; entry.ty = (d.y || 2) - 1; entry.tz = d.z; entry.yaw = d.yaw || 0; entry.lastSeen = performance.now();
+    }
+
+    function handleMpMessage(raw) {
+      let d; try { d = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return; }
+      if (!d || d.id === mpId) return;
+      if (d.type === 'pos') upsertRemotePlayer(d);
+      if (d.type === 'shoot') {
+        upsertRemotePlayer(d);
+        pushFeed(`@${d.nick || d.id}: выстрел`);
+      }
+    }
+    if (channel) channel.onmessage = e => handleMpMessage(e.data);
+
+    function sendMpMessage(payload) {
+      payload.nick = mpNick;
+      if (channel) channel.postMessage(payload);
+      if (mpSocket && mpSocket.readyState === WebSocket.OPEN) mpSocket.send(JSON.stringify(payload));
+    }
+
+    function connectWs(url) {
+      if (!url) { document.getElementById('mp-status').textContent = 'Комната'; return; }
+      try {
+        mpSocket?.close();
+        mpSocket = new WebSocket(url);
+        mpSocket.onopen = () => { document.getElementById('mp-status').textContent = 'WS Онлайн'; pushFeed('@mp: WS подключён'); };
+        mpSocket.onclose = () => { document.getElementById('mp-status').textContent = 'Комната'; };
+        mpSocket.onmessage = e => handleMpMessage(e.data);
+      } catch { pushFeed('@mp: Ошибка WS'); }
+    }
+
+    const queryMp = new URLSearchParams(location.search).get('mp');
+    if (queryMp) { document.getElementById('mp-url').value = queryMp; connectWs(queryMp); }
+
     function fireWeapon() {
       if (modalOpen || player.fireCd > 0) return;
       player.fireCd = player.weapon === 1 ? 0.5 : 0.13;
@@ -422,45 +490,39 @@
       sendMpMessage({ type: 'shoot', id: mpId, x: player.x, y: player.y, z: player.z, yaw: player.yaw });
     }
 
+    // Казино
     function playPoker() {
-      const bet = 250; if (player.score < bet) return; player.score -= bet;
+      const bet = 250; if (player.score < bet) return; player.score -= bet; casinoPot += bet;
       const ranks = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'], suits = ['♠','♥','♦','♣'];
       const hand = Array.from({length:5}, () => ranks[Math.floor(Math.random()*ranks.length)] + suits[Math.floor(Math.random()*suits.length)]);
       document.querySelectorAll('#poker-cards .card-box').forEach((box,i) => { box.textContent = hand[i]; box.style.color = (hand[i].includes('♥')||hand[i].includes('♦')) ? '#d90429' : '#090c16'; });
-      const win = Math.random() > 0.55 ? Math.round(bet*2.5) : 0; player.score += win;
-      document.getElementById('casino-info').textContent = win ? `Выигрыш +$${win}!` : 'Дилер забрал банк.'; updateHud();
+      const vals = hand.map(c => c.slice(0,-1));
+      const hasPair = new Set(vals).size < 5;
+      const win = hasPair ? Math.min(casinoPot, bet*2) : 0;
+      casinoPot -= win; player.score += win;
+      document.getElementById('casino-info').innerHTML = `Банк стола: <span id="casino-pot">$${casinoPot}</span>. ${win ? 'Пара! Выигрыш +$'+win : 'Комбинации нет.'}`;
+      updateHud();
     }
     function spinSlots(bet) {
-      if (player.score < bet) return; player.score -= bet;
+      if (player.score < bet) return; player.score -= bet; casinoPot += bet;
       const syms = ['🍒','💎','7️⃣','🍋'], r = [0,1,2].map(() => syms[Math.floor(Math.random()*syms.length)]);
       document.getElementById('slot-display').textContent = r.join(' ');
       const win = (r[0]===r[1]&&r[1]===r[2]) ? bet*6 : ((r[0]===r[1]||r[1]===r[2]||r[0]===r[2]) ? bet*2 : 0);
-      player.score += win; document.getElementById('casino-info').textContent = win ? `Выигрыш +$${win}!` : 'Мимо.'; updateHud();
+      casinoPot = Math.max(0, casinoPot - win); player.score += win;
+      document.getElementById('casino-info').innerHTML = `Банк стола: <span id="casino-pot">$${casinoPot}</span>. ${win ? 'Выигрыш +$'+win+'!' : 'Мимо.'}`;
+      updateHud();
     }
     function betRoulette(choice) {
-      const bet = 200; if (player.score < bet) return; player.score -= bet;
+      const bet = 200; if (player.score < bet) return; player.score -= bet; casinoPot += bet;
       const n = Math.floor(Math.random()*37), reds = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
       const col = n===0 ? 'zero' : (reds.includes(n) ? 'red' : 'black');
       const win = choice==='zero'&&col==='zero' ? bet*14 : (choice===col ? bet*2 : 0);
-      player.score += win; document.getElementById('casino-info').textContent = `Выпало ${n} (${col}). ${win ? 'Выигрыш +$'+win : 'Мимо.'}`; updateHud();
+      casinoPot = Math.max(0, casinoPot - win); player.score += win;
+      document.getElementById('casino-info').innerHTML = `Банк стола: <span id="casino-pot">$${casinoPot}</span>. Выпало ${n} (${col}). ${win ? 'Выигрыш +$'+win : 'Мимо.'}`;
+      updateHud();
     }
 
-    function sendMpMessage(payload) { if (mpSocket && mpSocket.readyState === WebSocket.OPEN) mpSocket.send(JSON.stringify(payload)); }
-    function connectMp(url) {
-      if (!url) return;
-      try {
-        mpSocket?.close(); mpSocket = new WebSocket(url);
-        mpSocket.onopen = () => { document.getElementById('mp-status').textContent = 'Онлайн'; pushFeed('@mp: Подключено'); };
-        mpSocket.onclose = () => { document.getElementById('mp-status').textContent = 'Локально'; };
-        mpSocket.onmessage = e => {
-          const d = JSON.parse(e.data); if (!d.id || d.id === mpId) return;
-          let mesh = remotePlayers.get(d.id);
-          if (!mesh) { mesh = new THREE.Mesh(new THREE.BoxGeometry(0.9,1.8,0.6), new THREE.MeshStandardMaterial({color:0x00ff88})); scene.add(mesh); remotePlayers.set(d.id, mesh); }
-          mesh.position.set(d.x, (d.y||2)-1, d.z);
-        };
-      } catch { pushFeed('@mp: Ошибка'); }
-    }
-
+    // Карта
     const WORLD_SPAN = 460;
     function worldToMap(wx,wz,size){const sc=size/WORLD_SPAN;return{mx:size/2+wx*sc,my:size/2+wz*sc};}
     function mapToWorld(mx,my,size){const sc=WORLD_SPAN/size;return{x:(mx-size/2)*sc,z:(my-size/2)*sc};}
@@ -470,6 +532,7 @@
       for (const rc of roadCoords) { const w=Math.max(2,18*sc); ctx.fillRect(size/2+rc*sc-w/2,0,w,size); ctx.fillRect(0,size/2+rc*sc-w/2,size,w); }
       const cPt=worldToMap(casinoPos.x,casinoPos.z,size); ctx.fillStyle='#ffbe0b'; ctx.fillRect(cPt.mx-4,cPt.my-4,8,8);
       const sPt=worldToMap(shopPos.x,shopPos.z,size); ctx.fillStyle='#00f0ff'; ctx.fillRect(sPt.mx-4,sPt.my-4,8,8);
+      for (const [,rp] of remotePlayers) { const rPt=worldToMap(rp.tx,rp.tz,size); ctx.fillStyle='#00ff88'; ctx.beginPath(); ctx.arc(rPt.mx,rPt.my,3.5,0,Math.PI*2); ctx.fill(); }
       const pPt=worldToMap(player.x,player.z,size);
       if (userPin) { const uPt=worldToMap(userPin.x,userPin.z,size); ctx.strokeStyle='#00ff88'; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(pPt.mx,pPt.my); ctx.lineTo(uPt.mx,uPt.my); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle='#00ff88'; ctx.beginPath(); ctx.arc(uPt.mx,uPt.my,interactive?8:5,0,Math.PI*2); ctx.fill(); }
       ctx.save(); ctx.translate(pPt.mx,pPt.my); ctx.rotate(-player.yaw); ctx.fillStyle='#fff'; ctx.beginPath(); ctx.moveTo(0,-10); ctx.lineTo(6,6); ctx.lineTo(0,2); ctx.lineTo(-6,6); ctx.closePath(); ctx.fill(); ctx.restore();
@@ -513,8 +576,13 @@
     mini.addEventListener('click', () => setMapOpen(true));
     document.getElementById('btn-close-map').addEventListener('click', () => setMapOpen(false));
     document.getElementById('btn-clear-pin').addEventListener('click', () => {userPin=null;pinGroup.visible=false;renderMap(fctx,full.width,true);});
-    document.getElementById('mp-connect').addEventListener('click', () => {connectMp(document.getElementById('mp-url').value.trim());setModal('modal-mp',false);});
-    document.getElementById('close-mp').addEventListener('click', () => setModal('modal-mp',false));
+    document.getElementById('mp-connect').addEventListener('click', () => {
+      const nick = document.getElementById('mp-nick').value.trim();
+      if (nick) mpNick = nick;
+      connectWs(document.getElementById('mp-url').value.trim());
+      setModal('modal-mp', false);
+    });
+    document.getElementById('close-mp').addEventListener('click', () => setModal('modal-mp', false));
     document.getElementById('close-settings').addEventListener('click', () => {settings.sens=Number(document.getElementById('sens-range').value);settings.gfx=document.getElementById('gfx-select').value;applyGraphics();setModal('modal-settings',false);});
     document.getElementById('sens-range').addEventListener('input', e => document.getElementById('sens-val').textContent=Number(e.target.value).toFixed(1));
     document.getElementById('btn-poker').addEventListener('click', playPoker);
@@ -526,7 +594,7 @@
     document.getElementById('close-casino').addEventListener('click', () => setModal('modal-casino',false));
     document.getElementById('buy-hp').addEventListener('click', () => {if(player.score>=150){player.score-=150;player.hp=Math.min(100,player.hp+50);updateHud();}});
     document.getElementById('buy-ar').addEventListener('click', () => {if(player.score>=200){player.score-=200;player.armor=Math.min(100,player.armor+50);updateHud();}});
-    document.getElementById('buy-neon').addEventListener('click', () => {if(player.score>=300){player.score-=300;updateHud();}});
+    document.getElementById('buy-neon').addEventListener('click', () => {if(player.score>=300){player.score-=300;player.neonCrosshair=true;document.getElementById('crosshair').style.filter='drop-shadow(0 0 8px #ff2a85)';updateHud();}});
     document.querySelectorAll('.w-btn[data-w]').forEach(btn => btn.addEventListener('click', () => {document.querySelectorAll('.w-btn[data-w]').forEach(b=>b.classList.remove('active'));btn.classList.add('active');player.weapon=Number(btn.dataset.w);}));
     const fireBtn = document.getElementById('btn-fire');
     fireBtn.addEventListener('touchstart', e=>{e.preventDefault();isFiring=true;}); fireBtn.addEventListener('touchend', ()=>isFiring=false);
@@ -555,16 +623,25 @@
         camera.position.set(player.x,player.y,player.z); camera.rotation.order='YXZ'; camera.rotation.y=player.yaw; camera.rotation.x=player.pitch;
 
         const pr=document.getElementById('prompt');
-        if(Math.hypot(player.x-casinoPos.x,player.z-casinoPos.z)<12){pr.textContent='E/F: Сесть за стол в казино';pr.style.display='block';}
-        else if(Math.hypot(player.x-shopPos.x,player.z-shopPos.z)<9.5){pr.textContent='E/F: Магазин Baku Market';pr.style.display='block';}
+        if(Math.hypot(player.x-casinoPos.x,player.z-casinoPos.z)<13){pr.textContent='E/F: Сесть за стол в казино';pr.style.display='block';}
+        else if(Math.hypot(player.x-shopPos.x,player.z-shopPos.z)<12.5){pr.textContent='E/F: Магазин Baku Market';pr.style.display='block';}
         else pr.style.display='none';
 
         player.fireCd-=dt;
         if(isFiring)fireWeapon();
       }
 
+      // Плавная интерполяция игроков и очистка вышедших
+      for (const [id, rp] of remotePlayers) {
+        if (now - rp.lastSeen > 8000) { scene.remove(rp.mesh); remotePlayers.delete(id); continue; }
+        rp.mesh.position.x += (rp.tx - rp.mesh.position.x)*Math.min(1, dt*12);
+        rp.mesh.position.y += (rp.ty - rp.mesh.position.y)*Math.min(1, dt*12);
+        rp.mesh.position.z += (rp.tz - rp.mesh.position.z)*Math.min(1, dt*12);
+        rp.mesh.rotation.y = rp.yaw;
+      }
+
       mpSyncT-=dt;
-      if(mpSyncT<=0){mpSyncT=0.1;sendMpMessage({type:'pos',id:mpId,x:player.x,y:player.y,z:player.z,yaw:player.yaw});}
+      if(mpSyncT<=0){mpSyncT=0.08;sendMpMessage({type:'pos',id:mpId,x:player.x,y:player.y,z:player.z,yaw:player.yaw});}
 
       for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];b.mesh.position.addScaledVector(b.vel,dt);b.life-=dt;if(b.life<=0||collidesBuilding(b.mesh.position.x,b.mesh.position.z,-0.7)){scene.remove(b.mesh);bullets.splice(i,1);}}
 
