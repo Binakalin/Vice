@@ -11,32 +11,41 @@
     html, body { width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; background: #090c16; font-family: system-ui, -apple-system, sans-serif; color: #fff; }
     #game-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
-    #hud { position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 10px; z-index: 10; }
+    /* Безопасный отступ под шапку Telegram (три точки / вниз / закрыть) */
+    #hud {
+      position: fixed; inset: 0; pointer-events: none;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: calc(env(safe-area-inset-top, 0px) + 56px) 10px calc(env(safe-area-inset-bottom, 0px) + 10px);
+      z-index: 10;
+    }
+
     .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .panel { background: rgba(9, 12, 24, 0.82); border: 1px solid rgba(0, 240, 255, 0.35); border-radius: 12px; padding: 8px 11px; backdrop-filter: blur(6px); }
+    .panel { background: rgba(9, 12, 24, 0.84); border: 1px solid rgba(0, 240, 255, 0.35); border-radius: 12px; padding: 8px 11px; backdrop-filter: blur(6px); }
+    .city-badge { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 14px; color: #ffbe0b; margin-bottom: 4px; }
+    .city-badge span.dog { font-size: 18px; }
     .stats { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 700; }
-    .wanted { color: #ffbe0b; letter-spacing: 2px; font-size: 14px; }
     .bars { display: flex; gap: 6px; margin-top: 2px; }
     .bar { width: 72px; height: 7px; background: #1e2538; border-radius: 4px; overflow: hidden; }
     .hp-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #ff2a85, #00f0ff); }
     .ar-fill { width: 50%; height: 100%; background: linear-gradient(90deg, #72efdd, #4ea8de); }
 
     .right-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-    .top-actions { display: flex; gap: 6px; pointer-events: auto; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
-    #btn-fs-big {
-      background: linear-gradient(90deg, #ffbe0b, #ff2a85);
-      color: #090c16; border: none; border-radius: 10px; padding: 8px 12px;
-      font-weight: 900; font-size: 12px; cursor: pointer; box-shadow: 0 0 14px rgba(255, 190, 11, 0.45);
-    }
-    .btn-small { background: rgba(0, 240, 255, 0.16); border: 1px solid #00f0ff; color: #fff; padding: 7px 9px; border-radius: 9px; font-weight: 700; font-size: 11.5px; cursor: pointer; }
-    .btn-small:active { background: #00f0ff; color: #090c16; }
-
-    .mission-box { max-width: 245px; text-align: right; }
+    .mission-box { max-width: 230px; text-align: right; }
     .mission-title { color: #00f0ff; font-size: 11.5px; font-weight: 800; }
     .mission-text { font-size: 11px; color: #e8efff; line-height: 1.25; }
-    .feed-pill { font-size: 10.5px; color: #d8f8ff; background: rgba(0, 240, 255, 0.14); border: 1px solid rgba(0, 240, 255, 0.45); border-radius: 999px; padding: 3px 10px; max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .feed-pill { font-size: 10.5px; color: #d8f8ff; background: rgba(0, 240, 255, 0.14); border: 1px solid rgba(0, 240, 255, 0.45); border-radius: 999px; padding: 3px 10px; max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    #prompt { position: fixed; left: 50%; bottom: 184px; transform: translateX(-50%); background: rgba(9, 12, 24, 0.94); border: 1px solid #ffbe0b; color: #fff; padding: 6px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; display: none; z-index: 12; }
+    /* Выдвижное меню внизу (не мешает шапке Telegram) */
+    #quick-menu {
+      position: fixed; right: 10px; bottom: 196px;
+      display: none; flex-direction: column; gap: 6px;
+      background: rgba(9, 12, 24, 0.95); border: 1.5px solid #00f0ff;
+      border-radius: 12px; padding: 8px; z-index: 22; pointer-events: auto;
+    }
+    .menu-btn { background: rgba(0, 240, 255, 0.16); border: 1px solid #00f0ff; color: #fff; padding: 8px 12px; border-radius: 9px; font-weight: 800; font-size: 12px; cursor: pointer; text-align: left; }
+    .menu-btn.fs { background: linear-gradient(90deg, #ffbe0b, #ff2a85); color: #090c16; border: none; }
+
+    #prompt { position: fixed; left: 50%; bottom: 205px; transform: translateX(-50%); background: rgba(9, 12, 24, 0.94); border: 1px solid #ffbe0b; color: #fff; padding: 6px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; display: none; z-index: 12; }
     #crosshair { position: fixed; left: 50%; top: 50%; width: 18px; height: 18px; transform: translate(-50%, -50%); pointer-events: none; z-index: 5; }
     #crosshair::before, #crosshair::after { content: ''; position: absolute; background: #00f0ff; }
     #crosshair::before { left: 8px; top: 0; width: 2px; height: 18px; }
@@ -44,18 +53,19 @@
 
     .bottom-bar { display: flex; justify-content: space-between; align-items: flex-end; }
     .left-cluster { display: flex; flex-direction: column; gap: 8px; }
-    #minimap { width: 120px; height: 120px; border-radius: 12px; background: rgba(9, 12, 24, 0.9); border: 1.5px solid rgba(0, 240, 255, 0.65); pointer-events: auto; cursor: pointer; }
-    #joystick-zone { width: 118px; height: 118px; border-radius: 50%; background: rgba(255, 255, 255, 0.08); border: 2px solid rgba(0, 240, 255, 0.35); position: relative; pointer-events: auto; touch-action: none; }
-    #joystick-knob { width: 46px; height: 46px; border-radius: 50%; background: rgba(0, 240, 255, 0.72); position: absolute; left: 36px; top: 36px; }
+    #minimap { width: 114px; height: 114px; border-radius: 12px; background: rgba(9, 12, 24, 0.9); border: 1.5px solid rgba(0, 240, 255, 0.65); pointer-events: auto; cursor: pointer; }
+    #joystick-zone { width: 114px; height: 114px; border-radius: 50%; background: rgba(255, 255, 255, 0.08); border: 2px solid rgba(0, 240, 255, 0.35); position: relative; pointer-events: auto; touch-action: none; }
+    #joystick-knob { width: 44px; height: 44px; border-radius: 50%; background: rgba(0, 240, 255, 0.72); position: absolute; left: 35px; top: 35px; }
     .action-btns { display: flex; flex-direction: column; gap: 7px; align-items: flex-end; pointer-events: auto; }
     .row-btns { display: flex; gap: 5px; }
-    .w-btn { background: rgba(9, 12, 24, 0.9); border: 1px solid #00f0ff; color: #00f0ff; padding: 6px 9px; border-radius: 8px; font-size: 11px; font-weight: 700; }
+    .w-btn { background: rgba(9, 12, 24, 0.92); border: 1px solid #00f0ff; color: #00f0ff; padding: 7px 10px; border-radius: 9px; font-size: 11.5px; font-weight: 800; }
     .w-btn.active { background: #00f0ff; color: #090c16; }
+    .w-btn.menu-toggle { background: #ffbe0b; color: #090c16; border: none; }
     #btn-fire { width: 76px; height: 76px; border-radius: 50%; background: rgba(255, 42, 133, 0.45); border: 3px solid #ff2a85; color: #fff; font-weight: 900; font-size: 13px; }
 
     #map-screen { position: fixed; inset: 0; background: rgba(7, 10, 20, 0.96); z-index: 28; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 14px; gap: 10px; }
     .map-header { width: min(94vw, 560px); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    #fullmap { width: min(92vw, 520px); height: min(72vh, 520px); border-radius: 14px; border: 2px solid #00f0ff; background: #091221; touch-action: none; cursor: crosshair; }
+    #fullmap { width: min(92vw, 520px); height: min(70vh, 520px); border-radius: 14px; border: 2px solid #00f0ff; background: #091221; touch-action: none; cursor: crosshair; }
 
     .modal { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92vw, 450px); background: rgba(11, 16, 32, 0.98); border: 1.5px solid #ffbe0b; border-radius: 14px; padding: 15px; display: none; z-index: 26; }
     .modal h3 { color: #ffbe0b; font-size: 16px; margin-bottom: 8px; }
@@ -85,8 +95,8 @@
   <div id="hud">
     <div class="top-bar">
       <div class="panel stats">
-        <div class="wanted" id="wanted-stars">☆☆☆☆☆</div>
-        <div>HP <span id="hp-text">100</span> | Броня <span id="ar-text">50</span> | <span id="mode-text">Баку</span></div>
+        <div class="city-badge"><span class="dog">🐕</span> БАКУ</div>
+        <div>HP <span id="hp-text">100</span> | Броня <span id="ar-text">50</span></div>
         <div class="bars">
           <div class="bar"><div class="hp-fill" id="hp-fill"></div></div>
           <div class="bar"><div class="ar-fill" id="ar-fill"></div></div>
@@ -95,32 +105,24 @@
       </div>
 
       <div class="right-stack">
-        <div class="top-actions">
-          <button id="btn-fs-big">⛶ FULLSCREEN</button>
-          <button class="btn-small" id="btn-mp">🌐 MP</button>
-          <button class="btn-small" id="btn-open-map">🗺</button>
-          <button class="btn-small" id="btn-settings">⚙</button>
-          <button class="btn-small" id="btn-radio">📻 Synth</button>
-        </div>
         <div class="panel mission-box">
           <div class="mission-title" id="mission-title">БАКУ: НАБЕРЕЖНАЯ</div>
-          <div class="mission-text" id="mission-text">Зайдите в казино (жёлтый вход) или в магазин.</div>
+          <div class="mission-text" id="mission-text">Кнопки в меню ☰ внизу, чтобы не мешал Telegram.</div>
         </div>
-        <div class="feed-pill" id="feed-pill">@baku_mp: Каспий, горы, казино и MP готовы</div>
+        <div class="feed-pill" id="feed-pill">@baku_dog: Собачка Баку на месте</div>
       </div>
     </div>
 
     <div class="bottom-bar">
       <div class="left-cluster">
-        <canvas id="minimap" width="120" height="120"></canvas>
+        <canvas id="minimap" width="114" height="114"></canvas>
         <div id="joystick-zone"><div id="joystick-knob"></div></div>
       </div>
       <div class="action-btns">
         <div class="row-btns">
+          <button class="w-btn menu-toggle" id="btn-menu">☰ Меню</button>
           <button class="w-btn" id="btn-jump">Прыжок</button>
           <button class="w-btn" id="btn-enter">E/F</button>
-          <button class="w-btn" id="btn-up">▲</button>
-          <button class="w-btn" id="btn-down">▼</button>
         </div>
         <div class="row-btns">
           <button class="w-btn active" data-w="0">АК-47</button>
@@ -131,7 +133,15 @@
     </div>
   </div>
 
-  <!-- Полноэкранная карта -->
+  <!-- Выдвижное меню действий -->
+  <div id="quick-menu">
+    <button class="menu-btn fs" id="menu-fs">⛶ FULLSCREEN</button>
+    <button class="menu-btn" id="menu-map">🗺 Карта и метки</button>
+    <button class="menu-btn" id="menu-mp">🌐 Мультиплеер</button>
+    <button class="menu-btn" id="menu-radio">📻 Радио: Synth</button>
+    <button class="menu-btn" id="menu-settings">⚙ Настройки</button>
+  </div>
+
   <div id="map-screen">
     <div class="map-header">
       <div style="font-weight:800;color:#00f0ff;">КАРТА БАКУ</div>
@@ -143,10 +153,9 @@
     <canvas id="fullmap" width="520" height="520"></canvas>
   </div>
 
-  <!-- Мультиплеер -->
   <div class="modal" id="modal-mp">
     <h3>Мультиплеер (WebSocket)</h3>
-    <p>Введите адрес вашего WebSocket-сервера (например <code>wss://...</code>). Без сервера работает локальная комната с игроками-ботами.</p>
+    <p>Введите адрес WebSocket-сервера (<code>wss://...</code>). Без него работает локальный режим.</p>
     <div class="modal-row"><input type="text" id="mp-url" placeholder="wss://your-mp-server.example/ws" /></div>
     <div class="modal-row">
       <button class="m-btn sec" id="mp-connect">Подключить</button>
@@ -154,16 +163,11 @@
     </div>
   </div>
 
-  <!-- Казино с покером, слотами и рулеткой -->
   <div class="modal" id="modal-casino">
-    <h3>Caspian Royal Casino (Внутри зала)</h3>
+    <h3>Caspian Royal Casino</h3>
     <p id="casino-info">За столами сидят игроки. Выберите игру:</p>
     <div class="poker-cards" id="poker-cards">
-      <div class="card-box">A♠</div>
-      <div class="card-box">K♥</div>
-      <div class="card-box">Q♦</div>
-      <div class="card-box">J♣</div>
-      <div class="card-box">10♠</div>
+      <div class="card-box">A♠</div><div class="card-box">K♥</div><div class="card-box">Q♦</div><div class="card-box">J♣</div><div class="card-box">10♠</div>
     </div>
     <div class="modal-row">
       <button class="m-btn sec" id="btn-poker">Покер $250</button>
@@ -181,7 +185,6 @@
     </div>
   </div>
 
-  <!-- Магазин -->
   <div class="modal" id="modal-shop">
     <h3>Магазин Baku Market</h3>
     <div class="modal-row">
@@ -194,7 +197,6 @@
     </div>
   </div>
 
-  <!-- Настройки -->
   <div class="modal" id="modal-settings">
     <h3>Настройки</h3>
     <div class="modal-row">
@@ -215,32 +217,24 @@
   </div>
 
   <div id="overlay">
-    <h1>BAKU VICE 3D</h1>
-    <p>Каспийское море, горы, грязь и мусорные баки, казино с интерьером и покером, мультиплеер и заметная кнопка FULLSCREEN.</p>
+    <h1>🐕 БАКУ VICE 3D</h1>
+    <p>Верхняя панель освобождена от кнопок, меню перенесено вниз в ☰. Каспий, горы, грязь, мусорные баки, казино с покером и мультиплеер.</p>
     <button id="btn-start">ИГРАТЬ</button>
   </div>
 
   <script>
     const wa = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (wa) {
-      wa.ready(); wa.expand();
-      wa.disableVerticalSwipes?.();
-      wa.enableClosingConfirmation?.();
-    }
+    if (wa) { wa.ready(); wa.expand(); wa.disableVerticalSwipes?.(); wa.enableClosingConfirmation?.(); }
 
     function toggleFullscreen() {
       const doc = document;
       if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
         const el = doc.documentElement;
-        el.requestFullscreen?.().catch(() => {});
-        el.webkitRequestFullscreen?.();
-        wa?.requestFullscreen?.();
-        document.getElementById('btn-fs-big').textContent = '🗗 EXIT FS';
+        el.requestFullscreen?.().catch(() => {}); el.webkitRequestFullscreen?.(); wa?.requestFullscreen?.();
+        document.getElementById('menu-fs').textContent = '🗗 EXIT FULLSCREEN';
       } else {
-        doc.exitFullscreen?.().catch(() => {});
-        doc.webkitExitFullscreen?.();
-        wa?.exitFullscreen?.();
-        document.getElementById('btn-fs-big').textContent = '⛶ FULLSCREEN';
+        doc.exitFullscreen?.().catch(() => {}); doc.webkitExitFullscreen?.(); wa?.exitFullscreen?.();
+        document.getElementById('menu-fs').textContent = '⛶ FULLSCREEN';
       }
     }
 
@@ -249,13 +243,17 @@
     let mpSocket = null, mpId = 'me_' + Math.random().toString(36).slice(2, 7);
     const remotePlayers = new Map();
 
+    function closeQuickMenu() { document.getElementById('quick-menu').style.display = 'none'; }
+    function toggleQuickMenu() {
+      const m = document.getElementById('quick-menu');
+      m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
+    }
     function refreshLock() {
-      const anyModal = ['modal-mp', 'modal-casino', 'modal-shop', 'modal-settings']
-        .some(id => document.getElementById(id).style.display === 'block');
+      const anyModal = ['modal-mp', 'modal-casino', 'modal-shop', 'modal-settings'].some(id => document.getElementById(id).style.display === 'block');
       modalOpen = anyModal || mapOpen;
     }
-    function setModal(id, show) { document.getElementById(id).style.display = show ? 'block' : 'none'; refreshLock(); }
-    function setMapOpen(show) { mapOpen = show; document.getElementById('map-screen').style.display = show ? 'flex' : 'none'; refreshLock(); if (show) drawFullmap(); }
+    function setModal(id, show) { closeQuickMenu(); document.getElementById(id).style.display = show ? 'block' : 'none'; refreshLock(); }
+    function setMapOpen(show) { closeQuickMenu(); mapOpen = show; document.getElementById('map-screen').style.display = show ? 'flex' : 'none'; refreshLock(); if (show) renderMap(fctx, full.width, true); }
     function pushFeed(msg) { document.getElementById('feed-pill').textContent = msg; }
 
     // Радио
@@ -265,7 +263,7 @@
     function cycleRadio() {
       radioIdx = (radioIdx + 1) % radioTracks.length;
       const mode = radioTracks[radioIdx];
-      document.getElementById('btn-radio').textContent = '📻 ' + mode;
+      document.getElementById('menu-radio').textContent = '📻 Радио: ' + mode;
       if (mode !== 'Off' && !audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
       if (audioCtx?.state === 'suspended') audioCtx.resume();
       clearInterval(radioTimer);
@@ -282,7 +280,6 @@
       }
     }
 
-    // Текстуры
     function createAsphaltTex() {
       const c = document.createElement('canvas'); c.width = 512; c.height = 512; const ctx = c.getContext('2d');
       ctx.fillStyle = '#1b1d24'; ctx.fillRect(0, 0, 512, 512);
@@ -306,8 +303,7 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#131b33');
-    scene.fog = new THREE.FogExp2('#131b33', 0.0042);
+    scene.background = new THREE.Color('#131b33'); scene.fog = new THREE.FogExp2('#131b33', 0.0042);
     const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.2, 650);
 
     scene.add(new THREE.HemisphereLight(0x9ec5ff, 0x3b2d22, 1.0));
@@ -319,117 +315,96 @@
     }
     applyGraphics();
 
-    // Земля/грунт + Каспийское море + горы Баку
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(680, 680), new THREE.MeshStandardMaterial({ color: 0x5c4b3b, roughness: 0.95 }));
     ground.rotation.x = -Math.PI / 2; scene.add(ground);
-
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(680, 260), new THREE.MeshStandardMaterial({ color: 0x0a4d78, roughness: 0.22, metalness: 0.65 }));
     sea.rotation.x = -Math.PI / 2; sea.position.set(0, 0.03, -270); scene.add(sea);
 
-    // Пятна грязи и пыли у обочин
     for (let i = 0; i < 28; i++) {
       const mud = new THREE.Mesh(new THREE.CircleGeometry(4 + Math.random() * 6, 12), new THREE.MeshStandardMaterial({ color: 0x3b2b1e, roughness: 1 }));
-      mud.rotation.x = -Math.PI / 2;
-      mud.position.set((Math.random() - 0.5) * 260, 0.04, (Math.random() - 0.5) * 220);
-      scene.add(mud);
+      mud.rotation.x = -Math.PI / 2; mud.position.set((Math.random()-0.5)*260, 0.04, (Math.random()-0.5)*220); scene.add(mud);
     }
-
-    // Горы на горизонте
     for (let i = 0; i < 18; i++) {
-      const h = 45 + Math.random() * 65, r = 36 + Math.random() * 34;
+      const h = 45 + Math.random()*65, r = 36 + Math.random()*34;
       const hill = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), new THREE.MeshStandardMaterial({ color: 0x4b4238, roughness: 0.95 }));
-      const ang = (i / 18) * Math.PI * 2;
-      hill.position.set(Math.cos(ang) * 290, h / 2 - 4, Math.sin(ang) * 290);
-      scene.add(hill);
+      const ang = (i/18)*Math.PI*2; hill.position.set(Math.cos(ang)*290, h/2 - 4, Math.sin(ang)*290); scene.add(hill);
     }
 
     const roadTex = createAsphaltTex(); roadTex.repeat.set(1, 26);
     const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.45, metalness: 0.18 });
     const roadCoords = [-90, -45, 0, 45, 90];
     for (const rc of roadCoords) {
-      const r1 = new THREE.Mesh(new THREE.PlaneGeometry(20, 460), roadMat); r1.rotation.x = -Math.PI / 2; r1.position.set(rc, 0.05, 0);
-      const r2 = new THREE.Mesh(new THREE.PlaneGeometry(20, 460), roadMat); r2.rotation.x = -Math.PI / 2; r2.rotation.z = Math.PI / 2; r2.position.set(0, 0.06, rc);
+      const r1 = new THREE.Mesh(new THREE.PlaneGeometry(20, 460), roadMat); r1.rotation.x = -Math.PI/2; r1.position.set(rc, 0.05, 0);
+      const r2 = new THREE.Mesh(new THREE.PlaneGeometry(20, 460), roadMat); r2.rotation.x = -Math.PI/2; r2.rotation.z = Math.PI/2; r2.position.set(0, 0.06, rc);
       scene.add(r1, r2);
     }
 
-    // Здания и коллизии
     const buildingColliders = [];
     const neons = ['#00f0ff', '#ff2a85', '#ffbe0b', '#72efdd'];
     const blocks = [-112, -67.5, -22.5, 22.5, 67.5, 112];
     for (const bx of blocks) for (const bz of blocks) {
       if (Math.abs(bx) < 12 && Math.abs(bz) < 12) continue;
       if (Math.random() > 0.15) {
-        const w = 16 + Math.random() * 6, d = 16 + Math.random() * 6, h = 18 + Math.random() * 40;
+        const w = 16 + Math.random()*6, d = 16 + Math.random()*6, h = 18 + Math.random()*40;
         const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ map: createFacadeTex(neons[Math.floor(Math.random()*neons.length)]), roughness: 0.45 }));
-        m.position.set(bx, h / 2, bz); scene.add(m);
-        buildingColliders.push({ x: bx, z: bz, hw: w / 2 + 1.6, hd: d / 2 + 1.6 });
+        m.position.set(bx, h/2, bz); scene.add(m);
+        buildingColliders.push({ x: bx, z: bz, hw: w/2 + 1.6, hd: d/2 + 1.6 });
       }
     }
 
-    // Мусорные баки на улицах
     for (let i = 0; i < 24; i++) {
-      const bin = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.5, 1.1), new THREE.MeshStandardMaterial({ color: i % 2 ? 0x1d6f42 : 0x2b3545, roughness: 0.7 }));
+      const bin = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.5, 1.1), new THREE.MeshStandardMaterial({ color: i%2 ? 0x1d6f42 : 0x2b3545, roughness: 0.7 }));
       const rc = roadCoords[i % roadCoords.length];
-      bin.position.set(rc + 11.2, 0.75, -180 + i * 15);
-      scene.add(bin);
+      bin.position.set(rc + 11.2, 0.75, -180 + i*15); scene.add(bin);
       buildingColliders.push({ x: bin.position.x, z: bin.position.z, hw: 0.9, hd: 0.8 });
     }
 
-    // Казино с реальным входом и интерьером (стены с проёмом + столы + игроки)
     const casinoPos = new THREE.Vector3(-45, 0, -45);
     const casinoFloor = new THREE.Mesh(new THREE.BoxGeometry(28, 0.3, 24), new THREE.MeshStandardMaterial({ color: 0x2a0f1d, roughness: 0.3 }));
     casinoFloor.position.set(casinoPos.x, 0.15, casinoPos.z); scene.add(casinoFloor);
-
     function addWall(x, z, w, h, d) {
       const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: 0x1c1430, roughness: 0.4 }));
-      wall.position.set(x, h / 2, z); scene.add(wall);
-      buildingColliders.push({ x, z, hw: w / 2 + 0.6, hd: d / 2 + 0.6 });
+      wall.position.set(x, h/2, z); scene.add(wall);
+      buildingColliders.push({ x, z, hw: w/2 + 0.6, hd: d/2 + 0.6 });
     }
-    // Задняя и боковые стены, передняя с проёмом для входа
     addWall(casinoPos.x, casinoPos.z - 12, 28, 10, 1.2);
     addWall(casinoPos.x - 14, casinoPos.z, 1.2, 10, 24);
     addWall(casinoPos.x + 14, casinoPos.z, 1.2, 10, 24);
     addWall(casinoPos.x - 9.5, casinoPos.z + 12, 9, 10, 1.2);
     addWall(casinoPos.x + 9.5, casinoPos.z + 12, 9, 10, 1.2);
 
-    // Столы покера/рулетки и игроки внутри казино
-    const tablePositions = [[-51, -47], [-39, -47], [-45, -40]];
-    for (const [tx, tz] of tablePositions) {
+    for (const [tx, tz] of [[-51,-47],[-39,-47],[-45,-40]]) {
       const tbl = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.0, 1.1, 16), new THREE.MeshStandardMaterial({ color: 0x0f7a44, roughness: 0.5 }));
       tbl.position.set(tx, 0.7, tz); scene.add(tbl);
       for (let k = 0; k < 3; k++) {
-        const ang = (k / 3) * Math.PI * 2;
-        const p = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.7, 0.55), new THREE.MeshStandardMaterial({ color: [0xffbe0b, 0x00f0ff, 0xff2a85][k] }));
-        p.position.set(tx + Math.cos(ang) * 3.1, 0.9, tz + Math.sin(ang) * 3.1); scene.add(p);
+        const ang = (k/3)*Math.PI*2;
+        const p = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.7, 0.55), new THREE.MeshStandardMaterial({ color: [0xffbe0b,0x00f0ff,0xff2a85][k] }));
+        p.position.set(tx+Math.cos(ang)*3.1, 0.9, tz+Math.sin(ang)*3.1); scene.add(p);
       }
     }
 
-    // Магазин
     const shopPos = new THREE.Vector3(45, 0, 45);
     const shopMesh = new THREE.Mesh(new THREE.BoxGeometry(12, 7, 12), new THREE.MeshStandardMaterial({ map: createFacadeTex('#00f0ff') }));
     shopMesh.position.set(shopPos.x, 3.5, shopPos.z - 7); scene.add(shopMesh);
     buildingColliders.push({ x: shopPos.x, z: shopPos.z - 7, hw: 6.8, hd: 6.8 });
 
-    // Маячок метки
     const pinGroup = new THREE.Group();
     const pinRing = new THREE.Mesh(new THREE.RingGeometry(3.8, 5.2, 24), new THREE.MeshBasicMaterial({ color: 0x00ff88, side: THREE.DoubleSide }));
-    pinRing.rotation.x = -Math.PI / 2; pinRing.position.y = 0.25;
+    pinRing.rotation.x = -Math.PI/2; pinRing.position.y = 0.25;
     const pinBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 36, 8), new THREE.MeshBasicMaterial({ color: 0x00ff88, transparent: true, opacity: 0.35 }));
     pinBeam.position.y = 18; pinGroup.add(pinRing, pinBeam); pinGroup.visible = false; scene.add(pinGroup);
 
     const gunGroup = new THREE.Group();
-    const gunBody = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.7), new THREE.MeshStandardMaterial({ color: 0x262934, metalness: 0.85 }));
-    gunGroup.add(gunBody); gunGroup.position.set(0.32, -0.26, -0.55);
-    camera.add(gunGroup); scene.add(camera);
+    gunGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.7), new THREE.MeshStandardMaterial({ color: 0x262934, metalness: 0.85 })));
+    gunGroup.position.set(0.32, -0.26, -0.55); camera.add(gunGroup); scene.add(camera);
 
-    const player = { x: 0, y: 2.0, vy: 0, grounded: true, z: 18, yaw: 0, targetYaw: 0, pitch: 0, targetPitch: 0, hp: 100, armor: 50, score: 1500, wanted: 0, weapon: 0, fireCd: 0, neonBoost: false };
+    const player = { x: 0, y: 2.0, vy: 0, grounded: true, z: 18, yaw: 0, targetYaw: 0, pitch: 0, targetPitch: 0, hp: 100, armor: 50, score: 1500, weapon: 0, fireCd: 0 };
     const bullets = [];
 
     function collidesBuilding(x, z, r = 1.1) {
-      for (const b of buildingColliders) if (Math.abs(x - b.x) < b.hw + r && Math.abs(z - b.z) < b.hd + r) return true;
+      for (const b of buildingColliders) if (Math.abs(x-b.x) < b.hw+r && Math.abs(z-b.z) < b.hd+r) return true;
       return false;
     }
-
     function updateHud() {
       document.getElementById('hp-text').textContent = Math.round(player.hp);
       document.getElementById('ar-text').textContent = Math.round(player.armor);
@@ -437,153 +412,116 @@
       document.getElementById('ar-fill').style.width = player.armor + '%';
       document.getElementById('score-text').textContent = player.score;
     }
-
     function jumpPlayer() { if (player.grounded) { player.vy = 9.5; player.grounded = false; } }
-
     function handleInteract() {
       if (modalOpen) return;
-      if (Math.hypot(player.x - casinoPos.x, player.z - casinoPos.z) < 12) { setModal('modal-casino', true); return; }
-      if (Math.hypot(player.x - shopPos.x, player.z - shopPos.z) < 9.5) { setModal('modal-shop', true); return; }
+      if (Math.hypot(player.x-casinoPos.x, player.z-casinoPos.z) < 12) { setModal('modal-casino', true); return; }
+      if (Math.hypot(player.x-shopPos.x, player.z-shopPos.z) < 9.5) { setModal('modal-shop', true); return; }
     }
-
     function fireWeapon() {
       if (modalOpen || player.fireCd > 0) return;
       player.fireCd = player.weapon === 1 ? 0.5 : 0.13;
-      const dir = new THREE.Vector3(0, 0, -1).applyEuler(camera.rotation);
-      const b = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 6), new THREE.MeshBasicMaterial({ color: 0x00f0ff }));
+      const dir = new THREE.Vector3(0,0,-1).applyEuler(camera.rotation);
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.16,6,6), new THREE.MeshBasicMaterial({ color: 0x00f0ff }));
       b.position.copy(camera.position).addScaledVector(dir, 1.8); scene.add(b);
       bullets.push({ mesh: b, vel: dir.multiplyScalar(115), life: 1.6 });
       sendMpMessage({ type: 'shoot', id: mpId, x: player.x, y: player.y, z: player.z, yaw: player.yaw });
     }
 
-    // Игры в казино: Покер, Слоты, Рулетка
     function playPoker() {
-      const bet = 250;
-      if (player.score < bet) { document.getElementById('casino-info').textContent = 'Недостаточно средств.'; return; }
-      player.score -= bet;
-      const ranks = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
-      const suits = ['♠','♥','♦','♣'];
-      const hand = Array.from({ length: 5 }, () => ranks[Math.floor(Math.random()*ranks.length)] + suits[Math.floor(Math.random()*suits.length)]);
-      const boxes = document.querySelectorAll('#poker-cards .card-box');
-      boxes.forEach((box, idx) => { box.textContent = hand[idx]; box.style.color = (hand[idx].includes('♥') || hand[idx].includes('♦')) ? '#d90429' : '#090c16'; });
-      const win = Math.random() > 0.55 ? bet * 2.5 : 0;
-      player.score += Math.round(win);
-      document.getElementById('casino-info').textContent = win ? `Пара/комбинация! Выигрыш +$${Math.round(win)}` : 'Дилер забрал банк.';
-      updateHud();
+      const bet = 250; if (player.score < bet) return; player.score -= bet;
+      const ranks = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'], suits = ['♠','♥','♦','♣'];
+      const hand = Array.from({length:5}, () => ranks[Math.floor(Math.random()*ranks.length)] + suits[Math.floor(Math.random()*suits.length)]);
+      document.querySelectorAll('#poker-cards .card-box').forEach((box,i) => { box.textContent = hand[i]; box.style.color = (hand[i].includes('♥')||hand[i].includes('♦')) ? '#d90429' : '#090c16'; });
+      const win = Math.random() > 0.55 ? Math.round(bet*2.5) : 0; player.score += win;
+      document.getElementById('casino-info').textContent = win ? `Выигрыш +$${win}!` : 'Дилер забрал банк.'; updateHud();
     }
     function spinSlots(bet) {
-      if (player.score < bet) return;
-      player.score -= bet;
-      const syms = ['🍒','💎','7️⃣','🍋'];
-      const r = [0,1,2].map(() => syms[Math.floor(Math.random()*syms.length)]);
+      if (player.score < bet) return; player.score -= bet;
+      const syms = ['🍒','💎','7️⃣','🍋'], r = [0,1,2].map(() => syms[Math.floor(Math.random()*syms.length)]);
       document.getElementById('slot-display').textContent = r.join(' ');
       const win = (r[0]===r[1]&&r[1]===r[2]) ? bet*6 : ((r[0]===r[1]||r[1]===r[2]||r[0]===r[2]) ? bet*2 : 0);
-      player.score += win;
-      document.getElementById('casino-info').textContent = win ? `Выигрыш +$${win}!` : 'Мимо.';
-      updateHud();
+      player.score += win; document.getElementById('casino-info').textContent = win ? `Выигрыш +$${win}!` : 'Мимо.'; updateHud();
     }
     function betRoulette(choice) {
-      const bet = 200; if (player.score < bet) return;
-      player.score -= bet;
+      const bet = 200; if (player.score < bet) return; player.score -= bet;
       const n = Math.floor(Math.random()*37), reds = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
-      const col = n === 0 ? 'zero' : (reds.includes(n) ? 'red' : 'black');
-      const win = choice === 'zero' && col === 'zero' ? bet*14 : (choice === col ? bet*2 : 0);
-      player.score += win;
-      document.getElementById('casino-info').textContent = `Выпало ${n} (${col}). ${win ? 'Выигрыш +$'+win : 'Мимо.'}`;
-      updateHud();
+      const col = n===0 ? 'zero' : (reds.includes(n) ? 'red' : 'black');
+      const win = choice==='zero'&&col==='zero' ? bet*14 : (choice===col ? bet*2 : 0);
+      player.score += win; document.getElementById('casino-info').textContent = `Выпало ${n} (${col}). ${win ? 'Выигрыш +$'+win : 'Мимо.'}`; updateHud();
     }
 
-    // Мультиплеер WebSocket
-    function sendMpMessage(payload) {
-      if (mpSocket && mpSocket.readyState === WebSocket.OPEN) mpSocket.send(JSON.stringify(payload));
-    }
+    function sendMpMessage(payload) { if (mpSocket && mpSocket.readyState === WebSocket.OPEN) mpSocket.send(JSON.stringify(payload)); }
     function connectMp(url) {
       if (!url) return;
       try {
-        mpSocket?.close();
-        mpSocket = new WebSocket(url);
+        mpSocket?.close(); mpSocket = new WebSocket(url);
         mpSocket.onopen = () => { document.getElementById('mp-status').textContent = 'Онлайн'; pushFeed('@mp: Подключено'); };
         mpSocket.onclose = () => { document.getElementById('mp-status').textContent = 'Локально'; };
         mpSocket.onmessage = e => {
-          const d = JSON.parse(e.data);
-          if (!d.id || d.id === mpId) return;
+          const d = JSON.parse(e.data); if (!d.id || d.id === mpId) return;
           let mesh = remotePlayers.get(d.id);
-          if (!mesh) {
-            mesh = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.8, 0.6), new THREE.MeshStandardMaterial({ color: 0x00ff88 }));
-            scene.add(mesh); remotePlayers.set(d.id, mesh);
-          }
-          mesh.position.set(d.x, (d.y || 2) - 1, d.z);
+          if (!mesh) { mesh = new THREE.Mesh(new THREE.BoxGeometry(0.9,1.8,0.6), new THREE.MeshStandardMaterial({color:0x00ff88})); scene.add(mesh); remotePlayers.set(d.id, mesh); }
+          mesh.position.set(d.x, (d.y||2)-1, d.z);
         };
-      } catch { pushFeed('@mp: Ошибка подключения'); }
+      } catch { pushFeed('@mp: Ошибка'); }
     }
 
-    // Карта
     const WORLD_SPAN = 460;
-    function worldToMap(wx, wz, size) { const sc = size / WORLD_SPAN; return { mx: size/2 + wx*sc, my: size/2 + wz*sc }; }
-    function mapToWorld(mx, my, size) { const sc = WORLD_SPAN / size; return { x: (mx - size/2)*sc, z: (my - size/2)*sc }; }
+    function worldToMap(wx,wz,size){const sc=size/WORLD_SPAN;return{mx:size/2+wx*sc,my:size/2+wz*sc};}
+    function mapToWorld(mx,my,size){const sc=WORLD_SPAN/size;return{x:(mx-size/2)*sc,z:(my-size/2)*sc};}
     function renderMap(ctx, size, interactive) {
-      ctx.clearRect(0, 0, size, size); ctx.fillStyle = '#091221'; ctx.fillRect(0, 0, size, size);
-      const sc = size / WORLD_SPAN;
-      ctx.fillStyle = 'rgba(0,240,255,0.22)';
-      for (const rc of roadCoords) { const w = Math.max(2, 18*sc); ctx.fillRect(size/2+rc*sc-w/2,0,w,size); ctx.fillRect(0,size/2+rc*sc-w/2,size,w); }
-      const cPt = worldToMap(casinoPos.x, casinoPos.z, size); ctx.fillStyle = '#ffbe0b'; ctx.fillRect(cPt.mx-4, cPt.my-4, 8, 8);
-      const sPt = worldToMap(shopPos.x, shopPos.z, size); ctx.fillStyle = '#00f0ff'; ctx.fillRect(sPt.mx-4, sPt.my-4, 8, 8);
-      const pPt = worldToMap(player.x, player.z, size);
-      if (userPin) {
-        const uPt = worldToMap(userPin.x, userPin.z, size);
-        ctx.strokeStyle = '#00ff88'; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(pPt.mx,pPt.my); ctx.lineTo(uPt.mx,uPt.my); ctx.stroke(); ctx.setLineDash([]);
-        ctx.fillStyle = '#00ff88'; ctx.beginPath(); ctx.arc(uPt.mx,uPt.my,interactive?8:5,0,Math.PI*2); ctx.fill();
-      }
-      ctx.save(); ctx.translate(pPt.mx, pPt.my); ctx.rotate(-player.yaw);
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0,-10); ctx.lineTo(6,6); ctx.lineTo(0,2); ctx.lineTo(-6,6); ctx.closePath(); ctx.fill();
-      ctx.restore();
+      ctx.clearRect(0,0,size,size); ctx.fillStyle='#091221'; ctx.fillRect(0,0,size,size);
+      const sc=size/WORLD_SPAN; ctx.fillStyle='rgba(0,240,255,0.22)';
+      for (const rc of roadCoords) { const w=Math.max(2,18*sc); ctx.fillRect(size/2+rc*sc-w/2,0,w,size); ctx.fillRect(0,size/2+rc*sc-w/2,size,w); }
+      const cPt=worldToMap(casinoPos.x,casinoPos.z,size); ctx.fillStyle='#ffbe0b'; ctx.fillRect(cPt.mx-4,cPt.my-4,8,8);
+      const sPt=worldToMap(shopPos.x,shopPos.z,size); ctx.fillStyle='#00f0ff'; ctx.fillRect(sPt.mx-4,sPt.my-4,8,8);
+      const pPt=worldToMap(player.x,player.z,size);
+      if (userPin) { const uPt=worldToMap(userPin.x,userPin.z,size); ctx.strokeStyle='#00ff88'; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(pPt.mx,pPt.my); ctx.lineTo(uPt.mx,uPt.my); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle='#00ff88'; ctx.beginPath(); ctx.arc(uPt.mx,uPt.my,interactive?8:5,0,Math.PI*2); ctx.fill(); }
+      ctx.save(); ctx.translate(pPt.mx,pPt.my); ctx.rotate(-player.yaw); ctx.fillStyle='#fff'; ctx.beginPath(); ctx.moveTo(0,-10); ctx.lineTo(6,6); ctx.lineTo(0,2); ctx.lineTo(-6,6); ctx.closePath(); ctx.fill(); ctx.restore();
     }
-    const mini = document.getElementById('minimap'), mctx = mini.getContext('2d');
-    const full = document.getElementById('fullmap'), fctx = full.getContext('2d');
+    const mini=document.getElementById('minimap'), mctx=mini.getContext('2d'), full=document.getElementById('fullmap'), fctx=full.getContext('2d');
     full.addEventListener('pointerdown', e => {
-      const r = full.getBoundingClientRect();
-      const mx = (e.clientX - r.left)*(full.width/r.width), my = (e.clientY - r.top)*(full.height/r.height);
-      const w = mapToWorld(mx, my, full.width);
-      if (userPin) { const u = worldToMap(userPin.x, userPin.z, full.width); if (Math.hypot(mx-u.mx, my-u.my) <= 18) { userPin = null; pinGroup.visible = false; renderMap(fctx, full.width, true); return; } }
-      userPin = { x: Math.max(-225,Math.min(225,w.x)), z: Math.max(-225,Math.min(225,w.z)) };
-      pinGroup.visible = true; pinGroup.position.set(userPin.x, 0, userPin.z);
-      renderMap(fctx, full.width, true);
+      const r=full.getBoundingClientRect(), mx=(e.clientX-r.left)*(full.width/r.width), my=(e.clientY-r.top)*(full.height/r.height), w=mapToWorld(mx,my,full.width);
+      if (userPin) { const u=worldToMap(userPin.x,userPin.z,full.width); if (Math.hypot(mx-u.mx,my-u.my)<=18){userPin=null;pinGroup.visible=false;renderMap(fctx,full.width,true);return;} }
+      userPin={x:Math.max(-225,Math.min(225,w.x)),z:Math.max(-225,Math.min(225,w.z))}; pinGroup.visible=true; pinGroup.position.set(userPin.x,0,userPin.z); renderMap(fctx,full.width,true);
     });
 
-    // Управление
-    const keys = {}; let isFiring = false, joyVec = { x:0, y:0 }, started = false;
-    window.addEventListener('keydown', e => { keys[e.code]=true; if(e.code==='Space') { jumpPlayer(); isFiring=true; } if(e.code==='KeyE'||e.code==='KeyF') handleInteract(); if(e.code==='KeyM') setMapOpen(!mapOpen); });
-    window.addEventListener('keyup', e => { keys[e.code]=false; if(e.code==='Space') isFiring=false; });
+    const keys={}; let isFiring=false, joyVec={x:0,y:0}, started=false;
+    window.addEventListener('keydown', e=>{keys[e.code]=true; if(e.code==='Space'){jumpPlayer();isFiring=true;} if(e.code==='KeyE'||e.code==='KeyF')handleInteract(); if(e.code==='KeyM')setMapOpen(!mapOpen);});
+    window.addEventListener('keyup', e=>{keys[e.code]=false; if(e.code==='Space')isFiring=false;});
 
     let lookId=null, lx=0, ly=0;
-    canvas.addEventListener('touchstart', e => { if(modalOpen) return; for(const t of e.changedTouches) if(t.clientX>window.innerWidth*0.32 && lookId===null){ lookId=t.identifier; lx=t.clientX; ly=t.clientY; } }, {passive:true});
-    canvas.addEventListener('touchmove', e => { for(const t of e.changedTouches) if(t.identifier===lookId){ player.targetYaw-=(t.clientX-lx)*0.006*settings.sens; player.targetPitch=Math.max(-1.05,Math.min(1.05,player.targetPitch-(t.clientY-ly)*0.005*settings.sens)); lx=t.clientX; ly=t.clientY; } }, {passive:true});
-    canvas.addEventListener('touchend', e => { for(const t of e.changedTouches) if(t.identifier===lookId) lookId=null; });
+    canvas.addEventListener('touchstart', e=>{if(modalOpen)return; for(const t of e.changedTouches)if(t.clientX>window.innerWidth*0.32&&lookId===null){lookId=t.identifier;lx=t.clientX;ly=t.clientY;}},{passive:true});
+    canvas.addEventListener('touchmove', e=>{for(const t of e.changedTouches)if(t.identifier===lookId){player.targetYaw-=(t.clientX-lx)*0.006*settings.sens;player.targetPitch=Math.max(-1.05,Math.min(1.05,player.targetPitch-(t.clientY-ly)*0.005*settings.sens));lx=t.clientX;ly=t.clientY;}},{passive:true});
+    canvas.addEventListener('touchend', e=>{for(const t of e.changedTouches)if(t.identifier===lookId)lookId=null;});
 
     let mDrag=false, lmx=0, lmy=0;
-    canvas.addEventListener('mousedown', e => { if(!started||modalOpen) return; mDrag=true; lmx=e.clientX; lmy=e.clientY; isFiring=true; });
-    window.addEventListener('mouseup', () => { mDrag=false; isFiring=false; });
-    window.addEventListener('mousemove', e => { if(!mDrag||modalOpen) return; player.targetYaw-=(e.clientX-lmx)*0.005*settings.sens; player.targetPitch=Math.max(-1.05,Math.min(1.05,player.targetPitch-(e.clientY-lmy)*0.004*settings.sens)); lmx=e.clientX; lmy=e.clientY; });
+    canvas.addEventListener('mousedown', e=>{if(!started||modalOpen)return;mDrag=true;lmx=e.clientX;lmy=e.clientY;isFiring=true;});
+    window.addEventListener('mouseup', ()=>{mDrag=false;isFiring=false;});
+    window.addEventListener('mousemove', e=>{if(!mDrag||modalOpen)return;player.targetYaw-=(e.clientX-lmx)*0.005*settings.sens;player.targetPitch=Math.max(-1.05,Math.min(1.05,player.targetPitch-(e.clientY-lmy)*0.004*settings.sens));lmx=e.clientX;lmy=e.clientY;});
 
-    const joyZone = document.getElementById('joystick-zone'), joyKnob = document.getElementById('joystick-knob'); let joyId=null;
-    function setJoy(tx,ty){ const r=joyZone.getBoundingClientRect(); let dx=tx-(r.left+r.width/2), dy=ty-(r.top+r.height/2); const d=Math.hypot(dx,dy), max=36; if(d>max){dx=dx/d*max;dy=dy/d*max;} joyKnob.style.left=(36+dx)+'px'; joyKnob.style.top=(36+dy)+'px'; joyVec.x=dx/max; joyVec.y=dy/max; }
+    const joyZone=document.getElementById('joystick-zone'), joyKnob=document.getElementById('joystick-knob'); let joyId=null;
+    function setJoy(tx,ty){const r=joyZone.getBoundingClientRect();let dx=tx-(r.left+r.width/2),dy=ty-(r.top+r.height/2);const d=Math.hypot(dx,dy),max=36;if(d>max){dx=dx/d*max;dy=dy/d*max;}joyKnob.style.left=(35+dx)+'px';joyKnob.style.top=(35+dy)+'px';joyVec.x=dx/max;joyVec.y=dy/max;}
     joyZone.addEventListener('touchstart', e=>{e.preventDefault();joyId=e.changedTouches[0].identifier;setJoy(e.changedTouches[0].clientX,e.changedTouches[0].clientY);});
     joyZone.addEventListener('touchmove', e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===joyId)setJoy(t.clientX,t.clientY);});
-    joyZone.addEventListener('touchend', ()=>{joyId=null;joyVec.x=0;joyVec.y=0;joyKnob.style.left='36px';joyKnob.style.top='36px';});
+    joyZone.addEventListener('touchend', ()=>{joyId=null;joyVec.x=0;joyVec.y=0;joyKnob.style.left='35px';joyKnob.style.top='35px';});
 
-    document.getElementById('btn-fs-big').addEventListener('click', toggleFullscreen);
+    document.getElementById('btn-menu').addEventListener('click', toggleQuickMenu);
+    document.getElementById('menu-fs').addEventListener('click', () => { toggleFullscreen(); closeQuickMenu(); });
+    document.getElementById('menu-map').addEventListener('click', () => setMapOpen(true));
+    document.getElementById('menu-mp').addEventListener('click', () => setModal('modal-mp', true));
+    document.getElementById('menu-radio').addEventListener('click', cycleRadio);
+    document.getElementById('menu-settings').addEventListener('click', () => setModal('modal-settings', true));
+
     document.getElementById('btn-jump').addEventListener('click', jumpPlayer);
     document.getElementById('btn-enter').addEventListener('click', handleInteract);
-    document.getElementById('btn-radio').addEventListener('click', cycleRadio);
-    document.getElementById('btn-mp').addEventListener('click', () => setModal('modal-mp', true));
-    document.getElementById('mp-connect').addEventListener('click', () => { connectMp(document.getElementById('mp-url').value.trim()); setModal('modal-mp', false); });
-    document.getElementById('close-mp').addEventListener('click', () => setModal('modal-mp', false));
     mini.addEventListener('click', () => setMapOpen(true));
-    document.getElementById('btn-open-map').addEventListener('click', () => setMapOpen(true));
     document.getElementById('btn-close-map').addEventListener('click', () => setMapOpen(false));
-    document.getElementById('btn-clear-pin').addEventListener('click', () => { userPin=null; pinGroup.visible=false; renderMap(fctx,full.width,true); });
-    document.getElementById('btn-settings').addEventListener('click', () => setModal('modal-settings', true));
-    document.getElementById('close-settings').addEventListener('click', () => { settings.sens=Number(document.getElementById('sens-range').value); settings.gfx=document.getElementById('gfx-select').value; applyGraphics(); setModal('modal-settings', false); });
+    document.getElementById('btn-clear-pin').addEventListener('click', () => {userPin=null;pinGroup.visible=false;renderMap(fctx,full.width,true);});
+    document.getElementById('mp-connect').addEventListener('click', () => {connectMp(document.getElementById('mp-url').value.trim());setModal('modal-mp',false);});
+    document.getElementById('close-mp').addEventListener('click', () => setModal('modal-mp',false));
+    document.getElementById('close-settings').addEventListener('click', () => {settings.sens=Number(document.getElementById('sens-range').value);settings.gfx=document.getElementById('gfx-select').value;applyGraphics();setModal('modal-settings',false);});
     document.getElementById('sens-range').addEventListener('input', e => document.getElementById('sens-val').textContent=Number(e.target.value).toFixed(1));
     document.getElementById('btn-poker').addEventListener('click', playPoker);
     document.getElementById('spin-100').addEventListener('click', () => spinSlots(100));
@@ -591,66 +529,57 @@
     document.getElementById('bet-red').addEventListener('click', () => betRoulette('red'));
     document.getElementById('bet-black').addEventListener('click', () => betRoulette('black'));
     document.getElementById('bet-zero').addEventListener('click', () => betRoulette('zero'));
-    document.getElementById('close-casino').addEventListener('click', () => setModal('modal-casino', false));
-    document.getElementById('buy-hp').addEventListener('click', () => { if(player.score>=150){player.score-=150;player.hp=Math.min(100,player.hp+50);updateHud();} });
-    document.getElementById('buy-ar').addEventListener('click', () => { if(player.score>=200){player.score-=200;player.armor=Math.min(100,player.armor+50);updateHud();} });
-    document.getElementById('buy-neon').addEventListener('click', () => { if(player.score>=300){player.score-=300;player.neonBoost=true;updateHud();} });
-    document.querySelectorAll('.w-btn[data-w]').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('.w-btn[data-w]').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); player.weapon=Number(btn.dataset.w); }));
+    document.getElementById('close-casino').addEventListener('click', () => setModal('modal-casino',false));
+    document.getElementById('buy-hp').addEventListener('click', () => {if(player.score>=150){player.score-=150;player.hp=Math.min(100,player.hp+50);updateHud();}});
+    document.getElementById('buy-ar').addEventListener('click', () => {if(player.score>=200){player.score-=200;player.armor=Math.min(100,player.armor+50);updateHud();}});
+    document.getElementById('buy-neon').addEventListener('click', () => {if(player.score>=300){player.score-=300;updateHud();}});
+    document.querySelectorAll('.w-btn[data-w]').forEach(btn => btn.addEventListener('click', () => {document.querySelectorAll('.w-btn[data-w]').forEach(b=>b.classList.remove('active'));btn.classList.add('active');player.weapon=Number(btn.dataset.w);}));
     const fireBtn = document.getElementById('btn-fire');
     fireBtn.addEventListener('touchstart', e=>{e.preventDefault();isFiring=true;}); fireBtn.addEventListener('touchend', ()=>isFiring=false);
     fireBtn.addEventListener('mousedown', ()=>isFiring=true); fireBtn.addEventListener('mouseup', ()=>isFiring=false);
-
-    document.getElementById('btn-start').addEventListener('click', () => {
-      document.getElementById('overlay').style.display = 'none';
-      started = true; toggleFullscreen(); updateHud();
-    });
+    document.getElementById('btn-start').addEventListener('click', () => {document.getElementById('overlay').style.display='none';started=true;updateHud();});
 
     let last = performance.now(), mpSyncT = 0;
     function animate(now) {
       requestAnimationFrame(animate);
-      const dt = Math.min((now - last)/1000, 0.05); last = now;
-      if (!started) { renderer.render(scene, camera); return; }
+      const dt = Math.min((now-last)/1000, 0.05); last = now;
+      if (!started) {renderer.render(scene, camera); return;}
 
       player.yaw += (player.targetYaw - player.yaw)*Math.min(1, dt*16);
       player.pitch += (player.targetPitch - player.pitch)*Math.min(1, dt*16);
-      if (userPin && Math.hypot(player.x-userPin.x, player.z-userPin.z) < 10) { userPin=null; pinGroup.visible=false; pushFeed('@gps: Вы прибыли'); }
+      if (userPin && Math.hypot(player.x-userPin.x, player.z-userPin.z)<10){userPin=null;pinGroup.visible=false;pushFeed('@gps: Вы прибыли');}
 
       if (!modalOpen) {
-        const mf = (keys['KeyW']||keys['ArrowUp']?1:0)-(keys['KeyS']||keys['ArrowDown']?1:0)-joyVec.y;
-        const mr = (keys['KeyD']||keys['ArrowRight']?1:0)-(keys['KeyA']||keys['ArrowLeft']?1:0)+joyVec.x;
-        const sp = 14.5*dt;
-        const fx=-Math.sin(player.yaw), fz=-Math.cos(player.yaw), rx=Math.cos(player.yaw), rz=-Math.sin(player.yaw);
-        const nx = player.x + (fx*mf + rx*mr)*sp, nz = player.z + (fz*mf + rz*mr)*sp;
-        if (!collidesBuilding(nx, player.z, 1.0) && Math.abs(nx)<230) player.x = nx;
-        if (!collidesBuilding(player.x, nz, 1.0) && Math.abs(nz)<230) player.z = nz;
-        player.vy -= 24*dt; player.y += player.vy*dt;
-        if (player.y <= 2.0) { player.y = 2.0; player.vy = 0; player.grounded = true; }
-        camera.position.set(player.x, player.y, player.z);
-        camera.rotation.order='YXZ'; camera.rotation.y=player.yaw; camera.rotation.x=player.pitch;
+        const mf=(keys['KeyW']||keys['ArrowUp']?1:0)-(keys['KeyS']||keys['ArrowDown']?1:0)-joyVec.y;
+        const mr=(keys['KeyD']||keys['ArrowRight']?1:0)-(keys['KeyA']||keys['ArrowLeft']?1:0)+joyVec.x;
+        const sp=14.5*dt, fx=-Math.sin(player.yaw), fz=-Math.cos(player.yaw), rx=Math.cos(player.yaw), rz=-Math.sin(player.yaw);
+        const nx=player.x+(fx*mf+rx*mr)*sp, nz=player.z+(fz*mf+rz*mr)*sp;
+        if(!collidesBuilding(nx,player.z,1.0)&&Math.abs(nx)<230)player.x=nx;
+        if(!collidesBuilding(player.x,nz,1.0)&&Math.abs(nz)<230)player.z=nz;
+        player.vy-=24*dt; player.y+=player.vy*dt;
+        if(player.y<=2.0){player.y=2.0;player.vy=0;player.grounded=true;}
+        camera.position.set(player.x,player.y,player.z); camera.rotation.order='YXZ'; camera.rotation.y=player.yaw; camera.rotation.x=player.pitch;
 
-        const pr = document.getElementById('prompt');
-        if (Math.hypot(player.x-casinoPos.x, player.z-casinoPos.z) < 12) { pr.textContent='E/F: Сесть за стол в казино'; pr.style.display='block'; }
-        else if (Math.hypot(player.x-shopPos.x, player.z-shopPos.z) < 9.5) { pr.textContent='E/F: Магазин Baku Market'; pr.style.display='block'; }
+        const pr=document.getElementById('prompt');
+        if(Math.hypot(player.x-casinoPos.x,player.z-casinoPos.z)<12){pr.textContent='E/F: Сесть за стол в казино';pr.style.display='block';}
+        else if(Math.hypot(player.x-shopPos.x,player.z-shopPos.z)<9.5){pr.textContent='E/F: Магазин Baku Market';pr.style.display='block';}
         else pr.style.display='none';
 
-        player.fireCd -= dt;
-        if (isFiring) fireWeapon();
+        player.fireCd-=dt;
+        if(isFiring)fireWeapon();
       }
 
-      mpSyncT -= dt;
-      if (mpSyncT <= 0) { mpSyncT = 0.1; sendMpMessage({ type:'pos', id:mpId, x:player.x, y:player.y, z:player.z, yaw:player.yaw }); }
+      mpSyncT-=dt;
+      if(mpSyncT<=0){mpSyncT=0.1;sendMpMessage({type:'pos',id:mpId,x:player.x,y:player.y,z:player.z,yaw:player.yaw});}
 
-      for (let i=bullets.length-1; i>=0; i--) {
-        const b = bullets[i]; b.mesh.position.addScaledVector(b.vel, dt); b.life -= dt;
-        if (b.life<=0 || collidesBuilding(b.mesh.position.x, b.mesh.position.z, -0.7)) { scene.remove(b.mesh); bullets.splice(i,1); }
-      }
+      for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];b.mesh.position.addScaledVector(b.vel,dt);b.life-=dt;if(b.life<=0||collidesBuilding(b.mesh.position.x,b.mesh.position.z,-0.7)){scene.remove(b.mesh);bullets.splice(i,1);}}
 
-      renderMap(mctx, mini.width, false);
-      if (mapOpen) renderMap(fctx, full.width, true);
-      renderer.render(scene, camera);
+      renderMap(mctx,mini.width,false);
+      if(mapOpen)renderMap(fctx,full.width,true);
+      renderer.render(scene,camera);
     }
 
-    window.addEventListener('resize', () => { camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+    window.addEventListener('resize', ()=>{camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);});
     requestAnimationFrame(animate);
   </script>
 </body>
